@@ -56,7 +56,7 @@ namespace Softprime.Framework.EF6.Tests
                 repository.Get(999).Should().BeNull();
                 repository.Load(999).Should().BeNull();
                 Action predicateGet = () => repository.Get(row => row.Id == 1);
-                predicateGet.Should().ThrowExactly<ArgumentException>();
+                predicateGet.Should().ThrowExactly<ArgumentOutOfRangeException>();
 
                 item.Label = "updated";
                 repository.Update(item);

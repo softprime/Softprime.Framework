@@ -30,6 +30,7 @@ namespace Softprime.Framework.Tests.LegacyProviders
     {
         private const string OracleConnectionVariable = "SOFTPRIME_TEST_ORACLE_CONNECTION";
         private const string OracleSchemaVariable = "SOFTPRIME_TEST_ORACLE_SCHEMA";
+        private const string SqlServerConnectionVariable = "SOFTPRIME_TEST_SQLSERVER_CONNECTION";
         private const string LocalDbInstanceVariable = "SOFTPRIME_TEST_LOCALDB_INSTANCE";
         private const string LocalDbRegistryKey = @"SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions";
 
@@ -41,18 +42,34 @@ namespace Softprime.Framework.Tests.LegacyProviders
             Provider = provider;
             if (provider == Provider.SqlServer)
             {
-                var instance = Environment.GetEnvironmentVariable(LocalDbInstanceVariable) ?? "MSSQLLocalDB";
-                if (!Regex.IsMatch(instance, @"\A[A-Za-z0-9_-]+\z"))
-                    throw new InvalidOperationException("Use a LocalDB instance name without a server or connection string.");
-
-                var builder = new SqlConnectionStringBuilder
+                var sqlConnectionString = Environment.GetEnvironmentVariable(SqlServerConnectionVariable);
+                SqlConnectionStringBuilder builder;
+                if (!string.IsNullOrWhiteSpace(sqlConnectionString))
                 {
-                    DataSource = @"(localdb)\" + instance,
-                    InitialCatalog = "master",
-                    IntegratedSecurity = true,
-                    Pooling = false,
-                    ConnectTimeout = 30
-                };
+                    builder = new SqlConnectionStringBuilder(sqlConnectionString)
+                    {
+                        InitialCatalog = "master",
+                        Pooling = false
+                    };
+                    if (builder.ConnectTimeout < 30)
+                        builder.ConnectTimeout = 30;
+                }
+                else
+                {
+                    var instance = Environment.GetEnvironmentVariable(LocalDbInstanceVariable) ?? "MSSQLLocalDB";
+                    if (!Regex.IsMatch(instance, @"\A[A-Za-z0-9_-]+\z"))
+                        throw new InvalidOperationException("Use a LocalDB instance name without a server or connection string.");
+
+                    builder = new SqlConnectionStringBuilder
+                    {
+                        DataSource = @"(localdb)\" + instance,
+                        InitialCatalog = "master",
+                        IntegratedSecurity = true,
+                        Pooling = false,
+                        ConnectTimeout = 30
+                    };
+                }
+
                 databaseName = "SoftprimeTests_" + Guid.NewGuid().ToString("N");
                 masterConnectionString = builder.ConnectionString;
                 builder.InitialCatalog = databaseName;
@@ -135,7 +152,7 @@ namespace Softprime.Framework.Tests.LegacyProviders
                 using (var master = new SqlConnection(masterConnectionString))
                 {
                     master.Open();
-                    Execute(master, $"DROP DATABASE [{databaseName}]");
+                    Execute(master, $"ALTER DATABASE [{databaseName}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{databaseName}]");
                 }
             }
             else
@@ -158,7 +175,8 @@ namespace Softprime.Framework.Tests.LegacyProviders
                     : null;
             }
 
-            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(LocalDbInstanceVariable)))
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(SqlServerConnectionVariable))
+                || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(LocalDbInstanceVariable)))
                 return null;
 
             foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
@@ -171,7 +189,7 @@ namespace Softprime.Framework.Tests.LegacyProviders
                 }
             }
 
-            return "SQL Server Express LocalDB is not installed.";
+            return $"SQL Server Express LocalDB is not installed (or set {SqlServerConnectionVariable}).";
         }
 
         private static void Execute(DbConnection connection, string sql)
