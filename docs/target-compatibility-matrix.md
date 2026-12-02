@@ -12,8 +12,8 @@ A modernização do `Softprime.Framework` precisa atender com segurança a três
 
 1. **Aplicações Legadas Corporativas (.NET Framework 4.8 — `net48`):**  
    Sistemas estáveis de missão crítica em produção na Softprime, com ciclo de vida atrelado ao suporte do Windows. Não podem sofrer quebras de contrato ou incompatibilidade de runtime nos pacotes de uso comum.
-2. **Aplicações Modernas em Produção (.NET 8.0 LTS — `net8.0`):**  
-   Aplicações corporativas já migradas para o ecossistema .NET moderno. O .NET 8 é uma versão LTS com suporte ativo até **10 de novembro de 2026**. Pacotes modernizados não podem obrigar essas aplicações a um upgrade compulsório para o .NET 10.
+2. **Aplicações Modernas em Transição (.NET 8.0 — `net8.0`):**
+   Aplicações corporativas que ainda operam em .NET 8 enquanto migram para o .NET 10. O suporte oficial do .NET 8 LTS (e do EF Core 8) encerrou em **10 de novembro de 2026**. Por decisão de compatibilidade registrada em **2026-12-02**, os pacotes modernos `3.0.0` (`EFCore10`, `Api`, `Multitenancy`) mantêm o multi-targeting `net10.0;net8.0` exclusivamente como **compatibilidade de transição**, sem declarar `net8.0` como runtime com suporte vigente.
 3. **Novos Desenvolvimentos e Alvo de Modernização (.NET 10.0 LTS — `net10.0`):**  
    Alvo moderno de referência para implementações novas (GA em 11 de novembro de 2025, com suporte até **10 de novembro de 2028**). Oferece ganhos de performance (`Span<T>`, novos tipos criptográficos, otimizações de runtime, C# moderno) e acesso ao shared framework `Microsoft.AspNetCore.App`.
 
@@ -40,8 +40,8 @@ O multi-targeting (`<TargetFrameworks>...</TargetFrameworks>`) aumenta a superf�
 
 1. **Diferenciação de Runtimes / Shared Frameworks:**  
    Quando uma biblioteca requer referências que só existem em plataformas modernas (como `<FrameworkReference Include="Microsoft.AspNetCore.App" />`), enquanto componentes legados exigem APIs de desktop/Framework clássico.
-2. **Suporte à Janela de Transição LTS (.NET 8 vs .NET 10):**  
-   Para bibliotecas de implementação moderna que não podem ser `netstandard2.0` (ex.: `Api`, `Multitenancy` e `EFCore10`), adota-se o multi-targeting **`net10.0;net8.0`** para garantir adoção gradual por consumidores corporativos em produção.
+2. **Suporte à Janela de Transição (.NET 8 EOL → .NET 10 LTS):**
+   Para bibliotecas de implementação moderna que não podem ser `netstandard2.0` (ex.: `Api`, `Multitenancy` e `EFCore10`), mantém-se o multi-targeting **`net10.0;net8.0`** apenas como compatibilidade de transição para consumidores corporativos que ainda migram de .NET 8 (EOL em 2026-11-10) para .NET 10 LTS.
 3. **Otimizações de Performance e APIs Modernas em Bibliotecas Compartilhadas:**  
    Quando uma biblioteca de contrato/utilitário (ex.: `Common`) puder se beneficiar de APIs nativas de alta performance do .NET 10 (`Span`, `Memory`, `FrozenDictionary`, novos algoritmos criptográficos em `System.Security.Cryptography`) sem abrir mão da fatia universal `netstandard2.0` para o ecossistema legado.
 4. **Preservação de Target Nativo `net48` Existente:**  
@@ -110,7 +110,7 @@ flowchart TD
 ### Categoria C: Implementação Moderna de Persistência
 - **Objetivo:** Implementação de repositório e Unit of Work sobre a versão moderna de suporte a longo prazo do Entity Framework Core.
 - **Estratégia:** Criação de um novo pacote: **`Softprime.Framework.EFCore10`** com target **`net10.0;net8.0`**.
-- **Garantia:** Atende aplicações modernas em .NET 10 LTS e .NET 8 LTS sem contaminar as linhas legadas. Não atende `net48`.
+- **Garantia:** Atende aplicações modernas em .NET 10 LTS e aplicações ainda em transição no .NET 8 (EOL em 2026-11-10) sem contaminar as linhas legadas. Não atende `net48`.
 
 ### Categoria D: Web API e Multitenancy
 - **Objetivo:** Infraestrutura de controllers, filtros e resolução de tenants HTTP.
@@ -138,7 +138,7 @@ A tabela abaixo define formalmente o papel arquitetural, os alvos atuais, os alv
 | `Softprime.Framework.EFCore3` | B (Persistência) | `netstandard2.0;netstandard2.1;net48` | `netstandard2.0;net48` | Sim (nativo e standard) | Sim (via standard) | Não se aplica | **Remover na Fase 2** | Linha legada baseada no EF Core 3.1.11. Congelada. Preserva `netstandard2.0;net48` para suporte a aplicações antigas que dependem dessa versão. |
 | `Softprime.Framework.EFCore5` | B (Persistência) | `netstandard2.1` | `netstandard2.1` | **Não atende** (nunca suportou) | Sim (via `netstandard2.1`) | Não se aplica | **Manter** (linha legada) | Linha legada baseada no EF Core 5.0.2. Incompatível por natureza com `net48`. Permanece congelada na versão `2.0.0`. Consumidores modernos migrarão para `EFCore10`. |
 | `Softprime.Framework.NH` | B (Persistência) | `netstandard2.0;netstandard2.1;net48` | `netstandard2.0;net48` | Sim (nativo `net48` + standard) | Sim (via `netstandard2.0`) | Não planejado (avaliar em #5) | **Remover na Fase 2** | Linha de persistência baseada em NHibernate 5.3.5 / FluentNHibernate 3.1.0. Preserva estabilidade legada. `netstandard2.1` removido por redundância. |
-| `Softprime.Framework.EFCore10` | C (Moderna) | *(novo pacote)* | **`net10.0;net8.0`** | **Não atende** (incompatível com .NET Framework) | **Sim (nativo `net8.0`)** | **Sim (nativo `net10.0`)** | Não se aplica | Novo pacote a ser implementado na Fase 2 ([#5]) com EF Core 10 LTS. O multi-targeting com `net8.0` garante cobertura completa da janela de transição corporativa. |
+| `Softprime.Framework.EFCore10` | C (Moderna) | `net10.0;net8.0` (`3.0.0`) | **`net10.0;net8.0`** | **Não atende** (incompatível com .NET Framework) | **Sim (transição `net8.0`, EOL 2026-11-10)** | **Sim (nativo `net10.0`)** | Não se aplica | Pacote implementado na Fase 2 ([#46]) com EF Core 10 LTS (`10.0.15`) e EF Core 8 (`8.0.34`). O multi-targeting com `net8.0` é mantido exclusivamente para compatibilidade de transição corporativa. |
 | `Softprime.Framework.Api` | D (Web API) | `netstandard2.0;netstandard2.1` | **`net10.0;net8.0`** | **Não atende** (ASP.NET Core moderno incompatível com `net48`) | **Sim (nativo `net8.0`)** | **Sim (nativo `net10.0`)** | **Remover na Fase 2** | Migração do obsoleto `Microsoft.AspNetCore.Mvc 2.2.0` para o framework nativo `Microsoft.AspNetCore.App` ([#4]). Multi-target `net10.0;net8.0` atende aplicações web modernas. Legados em `net48` permanecem na 2.0.0. |
 | `Softprime.Framework.Multitenancy` | D (Web API) | `netstandard2.0;netstandard2.1;net48` | **`net10.0;net8.0`** | **Não atende** (middleware moderno requer `Microsoft.AspNetCore.App`) | **Sim (nativo `net8.0`)** | **Sim (nativo `net10.0`)** | **Remover na Fase 2** | Desacoplamento do ASP.NET Core 2.2 legado ([#4]). Resolução moderna de tenant via pipeline HTTP moderno. Consumidores legados `net48` utilizam versão 2.0.0 ou contratos neutros. |
 | `Softprime.Framework.Mailer` | E (Mensageria) | `netstandard2.0;netstandard2.1;net48` | `netstandard2.0;net48` | Sim (nativo `net48` + standard) | Sim (via standard) | Avaliar em #6 (ex: Mailer.Razor moderno) | **Remover na Fase 2** | Mantém contratos de e-mail estáveis para legados. Na Fase 2 ([#6]), isolar o renderizador `RazorLight rc` para que novos consumidores possam adotar renderizadores modernos sem quebrar o core. |
@@ -183,3 +183,4 @@ Esta especificação conclui o planejamento da **Issue [#3]**. A execução prá
 [#10]: https://github.com/softprime/Softprime.Framework/issues/10
 [#11]: https://github.com/softprime/Softprime.Framework/issues/11
 [#12]: https://github.com/softprime/Softprime.Framework/issues/12
+[#46]: https://github.com/softprime/Softprime.Framework/issues/46
