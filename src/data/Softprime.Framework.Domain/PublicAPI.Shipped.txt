@@ -1,0 +1,34 @@
+abstract Softprime.Framework.Domain.BaseObject.GetTypeSpecificSignatureProperties() -> System.Collections.Generic.IEnumerable<System.Reflection.PropertyInfo>
+override Softprime.Framework.Domain.BaseObject.Equals(object obj) -> bool
+override Softprime.Framework.Domain.BaseObject.GetHashCode() -> int
+override Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.Equals(object obj) -> bool
+override Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.GetHashCode() -> int
+override Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.GetTypeSpecificSignatureProperties() -> System.Collections.Generic.IEnumerable<System.Reflection.PropertyInfo>
+override Softprime.Framework.Domain.ValueObject.Equals(object obj) -> bool
+override Softprime.Framework.Domain.ValueObject.GetHashCode() -> int
+override Softprime.Framework.Domain.ValueObject.GetTypeSpecificSignatureProperties() -> System.Collections.Generic.IEnumerable<System.Reflection.PropertyInfo>
+Softprime.Framework.Domain.BaseObject
+Softprime.Framework.Domain.BaseObject.BaseObject() -> void
+Softprime.Framework.Domain.DAL.Entity
+Softprime.Framework.Domain.DAL.Entity.Entity() -> void
+Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>
+Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.EntityWithTypedId() -> void
+Softprime.Framework.Domain.ValidatableObject
+Softprime.Framework.Domain.ValidatableObject.ValidatableObject() -> void
+Softprime.Framework.Domain.ValueObject
+Softprime.Framework.Domain.ValueObject.ValueObject() -> void
+static Softprime.Framework.Domain.ValueObject.operator !=(Softprime.Framework.Domain.ValueObject valueObject1, Softprime.Framework.Domain.ValueObject valueObject2) -> bool
+static Softprime.Framework.Domain.ValueObject.operator ==(Softprime.Framework.Domain.ValueObject valueObject1, Softprime.Framework.Domain.ValueObject valueObject2) -> bool
+virtual Softprime.Framework.Domain.BaseObject.GetSignatureProperties() -> System.Collections.Generic.IEnumerable<System.Reflection.PropertyInfo>
+virtual Softprime.Framework.Domain.BaseObject.GetTypeUnproxied() -> System.Type
+virtual Softprime.Framework.Domain.BaseObject.HasSameObjectSignatureAs(Softprime.Framework.Domain.BaseObject compareTo) -> bool
+virtual Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.AfterDelete() -> void
+virtual Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.AfterSave() -> void
+virtual Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.BeforeDelete() -> void
+virtual Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.BeforeSave() -> void
+virtual Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.Id.get -> TId
+virtual Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.Id.set -> void
+virtual Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.IsTransient() -> bool
+virtual Softprime.Framework.Domain.DAL.EntityWithTypedId<TId>.SetId(TId id) -> void
+virtual Softprime.Framework.Domain.ValidatableObject.IsValid() -> bool
+virtual Softprime.Framework.Domain.ValidatableObject.ValidationResults() -> System.Collections.Generic.ICollection<System.ComponentModel.DataAnnotations.ValidationResult>

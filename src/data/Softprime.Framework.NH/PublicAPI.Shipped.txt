@@ -1,0 +1,58 @@
+const Softprime.Framework.NH.SessionFactory.DefaultFactoryKey = "nhibernate.current_session" -> string
+override Softprime.Framework.NH.Helpers.RandomOrder.ToSqlString(NHibernate.ICriteria criteria, NHibernate.Criterion.ICriteriaQuery criteriaQuery) -> NHibernate.SqlCommand.SqlString
+Softprime.Framework.NH.DefaultTenant
+Softprime.Framework.NH.DefaultTenant.AssemblyMappingName.get -> string
+Softprime.Framework.NH.DefaultTenant.ConnectionString.get -> string
+Softprime.Framework.NH.DefaultTenant.DefaultTenant(string assemblyMappingName, string tenantKey, string connectionString) -> void
+Softprime.Framework.NH.DefaultTenant.TenantKey.get -> string
+Softprime.Framework.NH.Helpers.NHibernateExtensions
+Softprime.Framework.NH.Helpers.RandomOrder
+Softprime.Framework.NH.Helpers.RandomOrder.RandomOrder() -> void
+Softprime.Framework.NH.NHRepository<T>
+Softprime.Framework.NH.NHRepository<T>.All() -> System.Linq.IQueryable<T>
+Softprime.Framework.NH.NHRepository<T>.Delete(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> void
+Softprime.Framework.NH.NHRepository<T>.Delete(T entity) -> void
+Softprime.Framework.NH.NHRepository<T>.DeleteAsync(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> System.Threading.Tasks.Task
+Softprime.Framework.NH.NHRepository<T>.DeleteAsync(T entity) -> System.Threading.Tasks.Task
+Softprime.Framework.NH.NHRepository<T>.Dispose() -> void
+Softprime.Framework.NH.NHRepository<T>.Find(System.Linq.Expressions.Expression<System.Func<T, bool>> filter, out int total, int index = 0, int size = 50) -> System.Linq.IQueryable<T>
+Softprime.Framework.NH.NHRepository<T>.Find(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> System.Linq.IQueryable<T>
+Softprime.Framework.NH.NHRepository<T>.Get(object key) -> T
+Softprime.Framework.NH.NHRepository<T>.Get(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> T
+Softprime.Framework.NH.NHRepository<T>.GetAsync(object key) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.NH.NHRepository<T>.GetAsync(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.NH.NHRepository<T>.Load(object key) -> T
+Softprime.Framework.NH.NHRepository<T>.LoadAsync(object key) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.NH.NHRepository<T>.Merge(T entity) -> T
+Softprime.Framework.NH.NHRepository<T>.MergeAsync(T entity) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.NH.NHRepository<T>.NHRepository(NHibernate.ISession session) -> void
+Softprime.Framework.NH.NHRepository<T>.Save(T entity) -> T
+Softprime.Framework.NH.NHRepository<T>.SaveAsync(T entity) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.NH.NHRepository<T>.SaveOrUpdate(T entity) -> T
+Softprime.Framework.NH.NHRepository<T>.SaveOrUpdateAsync(T entity) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.NH.NHRepository<T>.Session.get -> NHibernate.ISession
+Softprime.Framework.NH.NHRepository<T>.Update(T entity) -> void
+Softprime.Framework.NH.NHRepository<T>.UpdateAsync(T entity) -> System.Threading.Tasks.Task
+Softprime.Framework.NH.NHUnitOfWork
+Softprime.Framework.NH.NHUnitOfWork.Dispose() -> void
+Softprime.Framework.NH.NHUnitOfWork.NHUnitOfWork(Softprime.Framework.DAL.ITenant tenant = null) -> void
+Softprime.Framework.NH.NHUnitOfWork.Repository<TEntity>() -> Softprime.Framework.DAL.Repository.IRepository<TEntity>
+Softprime.Framework.NH.NHUnitOfWork.SaveChanges() -> void
+Softprime.Framework.NH.NHUnitOfWork.Session.get -> NHibernate.ISession
+Softprime.Framework.NH.NHUnitOfWork.SessionFactory.get -> Softprime.Framework.NH.SessionFactory
+Softprime.Framework.NH.NHUnitOfWork.StatelessSession.get -> NHibernate.IStatelessSession
+Softprime.Framework.NH.RepositoryFactory
+Softprime.Framework.NH.RepositoryFactory.Dispose() -> void
+Softprime.Framework.NH.RepositoryFactory.Get<TInterface>() -> TInterface
+Softprime.Framework.NH.RepositoryFactory.RepositoryFactory(NHibernate.ISession session) -> void
+Softprime.Framework.NH.SessionFactory
+Softprime.Framework.NH.SessionFactory.GetConfiguration(Softprime.Framework.DAL.ITenant tenant) -> FluentNHibernate.Cfg.FluentConfiguration
+Softprime.Framework.NH.SessionFactory.GetSessionFactory(Softprime.Framework.DAL.ITenant tenant) -> NHibernate.ISessionFactory
+Softprime.Framework.NH.SessionFactory.OpenSession(Softprime.Framework.DAL.ITenant tenant) -> NHibernate.ISession
+Softprime.Framework.NH.SessionFactory.OpenStatelessSession(Softprime.Framework.DAL.ITenant tenant) -> NHibernate.IStatelessSession
+Softprime.Framework.NH.SessionFactory.SessionFactory() -> void
+static Softprime.Framework.NH.Helpers.NHibernateExtensions.OrderByRandom<TRoot, TSubType>(this NHibernate.IQueryOver<TRoot, TSubType> query) -> NHibernate.IQueryOver<TRoot, TSubType>
+static Softprime.Framework.NH.RepositoryFactory.RegisterRepository<TInterface, TRepository, TEntity>() -> void
+virtual Softprime.Framework.NH.NHRepository<T>.Dispose(bool disposing) -> void
+virtual Softprime.Framework.NH.NHUnitOfWork.Dispose(bool disposing) -> void
+virtual Softprime.Framework.NH.RepositoryFactory.Dispose(bool disposing) -> void
