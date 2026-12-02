@@ -2,7 +2,7 @@
 
 > Documento de **planejamento e gestão de backlog**. Não descreve modernização concluída, e sim o estado atual verificado e o plano para evoluir com segurança. Decisões que dependem de informação ainda inacessível estão marcadas como **Pendente de validação**.
 >
-> Data da auditoria: 2026-11-03 · Branch base: `main` (commit `27ca3c1`).
+> Auditoria inicial: 2026-11-03 (commit `27ca3c1`) · Atualização de acompanhamento: 2026-12-02 · Branch base: `main` (commit `d3ce45e`).
 
 ## Sumário
 
@@ -28,9 +28,9 @@
 
 Fatos confirmados por leitura direta do repositório (não inferidos):
 
-- Solution única: `src/Softprime.Framework.All.sln` com **14 projetos de biblioteca** em 5 áreas (general, data, api, mail, multitenant).
-- **Todos** os `.csproj` em `Version=2.0.0`, sem `PackageId` explícito (o id do pacote é o nome do projeto). `GeneratePackageOnBuild=true` em todos.
-- **Não existem:** projetos de teste, `.github/workflows` (CI), `Directory.Build.props`, `Directory.Packages.props`, `nuget.config`, `global.json`, `packages.lock.json`, tags git ou milestones.
+- Solution única: `src/Softprime.Framework.All.sln` com **15 projetos de biblioteca** em 5 áreas (general, data, api, mail, multitenant): 14 projetos em `Version=2.0.0` e `Softprime.Framework.EFCore10` em `Version=3.0.0` ([#46]).
+- **14 projetos em `Version=2.0.0`** e **`EFCore10` em `Version=3.0.0`**, todos sem `PackageId` explícito (o id do pacote é o nome do projeto) e com `GeneratePackageOnBuild=true`.
+- **Já existentes na `main`:** 12 projetos de testes de caracterização + `tests/PackageSmoke` ([#51]–[#53], [#55]–[#58]), workflows `.github/workflows/sdk-ci.yml` e `.github/workflows/samples-ci.yml`, e 7 samples isolados (`01-Common` a `07-Multitenancy`) com `samples/Directory.Build.props` e `samples/Softprime.Framework.Samples.sln` ([#19]). **Ainda fora da `main` (em PRs abertos ou pendentes):** `src/Directory.Build.props` e `PublicAPI.*.txt` (PR `#68`), testes de `EF6`/`NH` (PR `#63`), `08-CompleteSample` (PR `#48`), atualização de `samples-ci.yml` (PR `#49`), `README.md` (PR `#50`), `Directory.Packages.props` (adiado), workflow manual de publicação (`workflow_dispatch`) e tags/releases.
 - Metadados NuGet (Authors `Marcelo Paiva`, Company `Softprime`, licença `LICENSE.txt` MIT, ícone `logo-nuget.png`, URLs do GitHub) estão **duplicados** em cada `.csproj`.
 - A dependência `Domain → DAL` existe e é intencional no desenho atual (entidades de domínio referenciam contratos de persistência). Classificar como "a corrigir" exigiria decisão — **não** refatorar agora.
 
@@ -40,7 +40,7 @@ Fatos confirmados por leitura direta do repositório (não inferidos):
 |---|---|---|---|---|
 | Common | general | `netstandard2.0;netstandard2.1` | `System.ComponentModel.Annotations` 5.0.0 | — (utilitário) |
 | Domain | data | `netstandard2.0;netstandard2.1;net48` | `System.ComponentModel.Annotations` 5.0.0; → DAL | — |
-| DAL | data | `netstandard2.0;netstandard2.1;net48` | (nenhuma externa) | Domain, EFCore3, EFCore5, EF6, NH |
+| DAL | data | `netstandard2.0;netstandard2.1;net48` | (nenhuma externa) | Domain, EFCore3, EFCore5, EFCore10, EF6, NH |
 | EFCore3 | data | `netstandard2.0;netstandard2.1;net48` | `Microsoft.EntityFrameworkCore` 3.1.11; → DAL | — |
 | EFCore5 | data | `netstandard2.1` | `Microsoft.EntityFrameworkCore` 5.0.2; → DAL | — |
 | EF6 | data | `netstandard2.1;net48` | `EntityFramework` 6.4.4; → DAL | — |
@@ -58,7 +58,7 @@ Fatos confirmados por leitura direta do repositório (não inferidos):
 ### Observações factuais relevantes
 
 - A documentação preliminar (`tech.md`) afirmava apenas `netstandard2.0`/`2.1`; a auditoria confirma que **vários projetos também miram `net48`** e que **EFCore5 mira apenas `netstandard2.1`** e **EF6 mira `netstandard2.1;net48`**.
-- `Version=2.0.0` é a versão de **build**; **não** há evidência, neste repositório, do que está efetivamente publicado no feed NuGet. **Pendente de validação** (issue [#10]).
+- `Version=2.0.0` é a versão declarada no build dos 14 pacotes legados (`EFCore10` declara `3.0.0`). Em consulta ao `nuget.org` (2026-12-02), confirmaram-se: 12 pacotes em `2.0.0` (`Api`, `Api.Client` e `Mailer` também em `2.0.1`), `Mailer.AWS` e `Mailer.SendGrid` apenas em `2.0.1` (com sobrecarga `Task<MailerResponse> Send(...)` ausente na `main`), `EFCore5` `2.0.0` publicado sob namespace `Softprime.Framework.EF` (enquanto a `main` usa `Softprime.Framework.EFCore5`) e `EFCore10` inédito (`404`). Disponibilidade em feed privado corporativo segue não verificada.
 
 ---
 
@@ -165,7 +165,7 @@ Dado que 9 dos 14 pacotes da solution (`Domain`, `DAL`, `EFCore3`, `EF6`, `NH`, 
   - **Implementação Moderna de Persistência:** Novo pacote `Softprime.Framework.EFCore10` em `net10.0;net8.0` ([#5]).
   - **Linhas Legadas Isoladas:** Preservação estrita das linhas de persistência existentes (`EF6`, `EFCore3`, `EFCore5`, `NH`) sem migrações forçadas.
 - **Referência Moderna LTS:** `.NET 10` é a referência moderna LTS primária (GA 2025-11-11, suporte até 2028-11-10).
-- **Transição Corporativa Segura com `.NET 8 LTS`:** Bibliotecas de implementação moderna adotam multi-targeting com `net8.0` (suporte até 2026-11-10) para evitar quebras ou dependência de upgrades prematuros.
+- **Transição Corporativa Segura com `.NET 8` (`net8.0`):** Embora o suporte oficial do .NET 8 / EF Core 8 tenha encerrado em 2026-11-10, por decisão registrada em 2026-12-02 os pacotes modernos `3.0.0` (`EFCore10`, `Api`, `Multitenancy`) mantêm `net10.0;net8.0` exclusivamente como compatibilidade de transição para quem ainda migra para o .NET 10 LTS.
 - **Multi-targeting com Justificativa Registrada:** Apenas adotado onde houver incompatibilidade de shared framework ou otimização comprovada. Proibido multi-targeting cosmético ou redundante com `netstandard2.1`.
 
 ### Invariantes de compatibilidade (fatos consolidados)
@@ -195,7 +195,7 @@ Dado que 9 dos 14 pacotes da solution (`Domain`, `DAL`, `EFCore3`, `EF6`, `NH`, 
 | `EFCore3` | Persistência legada EF Core 3 | `netstandard2.0;netstandard2.1;net48` | `netstandard2.0;net48` | Sim (nativo `net48`) | Sim (via standard) | Não se aplica | Remover na Fase 2 |
 | `EFCore5` | Persistência legada EF Core 5 | `netstandard2.1` | `netstandard2.1` | Não atende (congelado) | Sim (via `netstandard2.1`) | Não se aplica | Manter (linha legada) |
 | `NH` | Persistência legada NHibernate | `netstandard2.0;netstandard2.1;net48` | `netstandard2.0;net48` | Sim (nativo `net48`) | Sim (via `netstandard2.0`) | Avaliar em #5 | Remover na Fase 2 |
-| `EFCore10` | Persistência moderna (novo) | *(novo pacote)* | **`net10.0;net8.0`** | Não atende (incompatível) | Sim (nativo `net8.0`) | Sim (nativo `net10.0`) | Não se aplica |
+| `EFCore10` | Persistência moderna (implementado) | `net10.0;net8.0` (`3.0.0`) | **`net10.0;net8.0`** | Não atende (incompatível) | Sim (transição `net8.0`) | Sim (nativo `net10.0`) | Não se aplica |
 | `Api` | Implementação Web API | `netstandard2.0;netstandard2.1` | **`net10.0;net8.0`** | Não atende (incompatível) | Sim (nativo `net8.0`) | Sim (nativo `net10.0`) | Remover na Fase 2 |
 | `Multitenancy` | Implementação Web Multitenant | `netstandard2.0;netstandard2.1;net48` | **`net10.0;net8.0`** | Não atende (incompatível) | Sim (nativo `net8.0`) | Sim (nativo `net10.0`) | Remover na Fase 2 |
 | `Mailer` | Mensageria / Contrato e Envio | `netstandard2.0;netstandard2.1;net48` | `netstandard2.0;net48` | Sim (nativo `net48`) | Sim (via standard) | Avaliar segregação em #6 | Remover na Fase 2 |
@@ -328,7 +328,7 @@ A implementação futura será considerada validada quando os 14 projetos import
 
 ## Plano de modernização da camada de dados (#5)
 
-Planejamento concluído. Implementação pendente.
+Planejamento concluído. `Softprime.Framework.EFCore10` implementado ([#46]); remoção de `netstandard2.1` nas linhas legadas e depreciação de `EFCore5` pendentes.
 
 > **Planejamento oficial da camada de persistência aprovado na issue [#5]** (Fase 2 — Modernizar seletivamente). Documento de especificação detalhada: 👉 **[Plano de Modernização da Camada de Dados (`docs/data-layer-modernization-plan.md`)](data-layer-modernization-plan.md)**.
 
@@ -366,11 +366,11 @@ Planejamento concluído. Implementação pendente.
 
 ### Fase 2 — Modernizar seletivamente (só após os gates)
 - [#4] ASP.NET Core / MVC 2.2 → moderno (P1) — *Concluído no planejamento*
-- [#5] Legado EF Core/EF6/NH + implementação EF Core 10 (P1)
+- [#5] Legado EF Core/EF6/NH + implementação EF Core 10 (P1) — *`EFCore10` implementado ([#46]); limpeza de `netstandard2.1` nos pacotes legados pendente*
 - [#6] Auditoria/atualização de dependências + segurança `Common.Security` (P1)
 
 ### Fase 3 — Consolidar e homologar
-- [#13] Atualizar documentação/diretrizes para a arquitetura aprovada (P1)
+- [#13] Atualizar documentação/diretrizes para a arquitetura aprovada (P1) — *Concluído*
 - Validação com consumidores, release candidate (prerelease) e **aprovação manual** de publicação.
 
 ### Gates obrigatórios antes do primeiro PR de modernização
@@ -429,12 +429,7 @@ candidatos sem demanda confirmada; nenhum pacote ou sub-issue de implementação
 é criado por esta análise. O registro de defeitos do próprio Codout impede
 presumir que suas implementações estejam prontas para incorporação.
 
-A #22 permanece aberta para aprovação do relatório. A cronologia pública e o
-nome do build de compatibilidade de Multitenancy estão registrados. A origem
-do código e a direção de eventual reaproveitamento permanecem indeterminadas.
-O relatório vincula os comentários cruzados verificados e documenta os requisitos
-de atribuição MIT.
-
+A #22 foi concluída e fechada após integração da revisão do PR `#43`. A cronologia pública e o nome do build de compatibilidade de Multitenancy estão registrados; eventuais novos componentes permanecem candidatos condicionados à demanda confirmada.
 ### Modernização dos pacotes
 
 | # | Título | Prioridade | Fase | Bloqueada por | Status / Entregável |
@@ -447,14 +442,17 @@ de atribuição MIT.
 | [#8]  | Planejamento de CI (GitHub Actions) | P1 | 1 | relaciona #7, #3, #12 | Entregue ([docs/ci-pipeline-spec.md](ci-pipeline-spec.md)) |
 | [#9]  | Centralizar metadados / avaliar CPM | P2 | 1 | relaciona #12, #3 | Entregue (Seção "Padronização de metadados e versões") |
 | [#4]  | ASP.NET Core / MVC 2.2 → moderno | P1 | 2 | relaciona #3, #10, #11, #12 | Entregue ([docs/aspnetcore-modernization-plan.md](aspnetcore-modernization-plan.md)) |
-| [#5]  | Legado EF/NH + EF Core 10 | P1 | 2 | relaciona #3, #10, #12 | Implementação pendente |
+| [#5]  | Legado EF/NH + EF Core 10 | P1 | 2 | relaciona #3, #10, #12 | `EFCore10` entregue ([#46]); remoção de `netstandard2.1` pendente |
 | [#6]  | Dependências + segurança `Common.Security` | P1 | 2 | relaciona #3, #11, #12 | Implementação pendente |
 | [#13] | [Docs/Kiro] Atualizar diretrizes | P1 | 3 | relaciona #3, #12 | Entregue (`README.md`, `.kiro/steering/`, `CONTRIBUTING.md`) |
-| [#23] | [Frente B] Samples e experiência do desenvolvedor (DX) | P1 | DX | relaciona #18, #19, #20, #21 | Em andamento ([docs/samples-design.md](samples-design.md)) |
+| [#23] | [Frente B] Samples e experiência do desenvolvedor (DX) | P1 | DX | relaciona #18, #19, #20, #21 | PR aberto (`#50`) aguardando merge |
 | [#18] | [DX] Definir padrão de samples e documentação | P1 | DX | — | Entregue ([docs/samples-design.md](samples-design.md)) |
 | [#19] | [Samples] Exemplos isolados por componente (01–07) | P2 | DX | #18, #3 | Entregue ([samples/README.md](../samples/README.md)) |
-| [#20] | [Samples] Aplicação demonstrativa integrada (08) | P2 | DX | #19, #4, #5, #6 | Pendente |
-| [#21] | [CI] Compilar e executar smoke tests dos samples | P2 | DX | #18, #8 | Entregue ([samples-ci.yml](../.github/workflows/samples-ci.yml)) |
+| [#20] | [Samples] Aplicação demonstrativa integrada (08) | P2 | DX | #19 | Implementado em PR aberto (`#48`) aguardando merge |
+| [#21] | [CI] Compilar e executar smoke tests dos samples | P2 | DX | #18, #8 | Workflow na `main` (`samples-ci.yml`); validação do sample 08 em PR aberto (`#49`) |
+| [#51]–[#53], [#55]–[#58] | Caracterização SDK e CI (`sdk-ci.yml`) | P0–P1 | 0–1 | #7, #8 | Entregues na `main` (`tests/` e `.github/workflows/sdk-ci.yml`) |
+| [#54] | Caracterização EF6 e NHibernate | P1 | 0 | #7 | Validado com SQL Server e Oracle; PR aberto (`#63`) aguardando merge |
+| [#67] | Implementar `src/Directory.Build.props` e baseline de APIs | P1 | 1 | #9, #11 | Implementado em PR aberto (`#68`) aguardando merge |
 
 ### Critérios de aceite e merges de origem (#4 e #13)
 
@@ -469,7 +467,7 @@ Começar **somente** pela Fase 0: [#10], [#11] e [#7]. São somente planejamento
 
 ## Riscos / pendências
 
-- **Consumidores externos:** não haverá levantamento externo. Validar compatibilidade por contratos públicos, matriz de targets e aplicações de referência. O inventário técnico permanece; versões publicadas no feed continuam desconhecidas.
+- **Consumidores externos e NuGet:** não haverá levantamento externo. Em consulta ao `nuget.org` (2026-12-02), confirmaram-se `2.0.0` em 12 pacotes, `2.0.1` em `Api`/`Api.Client`/`Mailer`/`Mailer.AWS`/`Mailer.SendGrid`, divergências históricas de `EFCore5` (`EF` vs `EFCore5`) e `Mailer.AWS`/`SendGrid` (`Task<MailerResponse> Send(...)`), e ausência de `EFCore10`. Disponibilidade em feed privado corporativo segue a confirmar.
 - **`Common.Security`:** Auditoria concluída na issue [#6] em [docs/dependency-and-security-audit.md](dependency-and-security-audit.md). Formalizado o requisito de retrocompatibilidade de leitura de dados preexistentes e especificado o rehash transparente no login.
 - **`net48` + ASP.NET Core moderno:** o [plano da issue #4](aspnetcore-modernization-plan.md) prevê retirar o suporte a `net48` de `Api` e `Multitenancy` na linha `3.0.0` e manter a linha legada `2.0.0`. A implementação e a confirmação da disponibilidade no feed corporativo seguem pendentes.
 - **Runners de CI:** mitigado e formalizado no planejamento da esteira de CI em [#8] ([docs/ci-pipeline-spec.md](ci-pipeline-spec.md)) com topologia unificada 100% Windows (`windows-latest`), garantindo paridade com a produção (IIS/Windows Server) e suporte direto a `net48` e aos runtimes modernos.
@@ -496,3 +494,10 @@ Começar **somente** pela Fase 0: [#10], [#11] e [#7]. São somente planejamento
 [#19]: https://github.com/softprime/Softprime.Framework/issues/19
 [#20]: https://github.com/softprime/Softprime.Framework/issues/20
 [#23]: https://github.com/softprime/Softprime.Framework/issues/23
+[#46]: https://github.com/softprime/Softprime.Framework/issues/46
+[#51]: https://github.com/softprime/Softprime.Framework/issues/51
+[#53]: https://github.com/softprime/Softprime.Framework/issues/53
+[#54]: https://github.com/softprime/Softprime.Framework/issues/54
+[#55]: https://github.com/softprime/Softprime.Framework/issues/55
+[#58]: https://github.com/softprime/Softprime.Framework/issues/58
+[#67]: https://github.com/softprime/Softprime.Framework/issues/67
