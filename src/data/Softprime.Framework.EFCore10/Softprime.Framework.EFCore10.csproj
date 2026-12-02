@@ -3,17 +3,8 @@
   <PropertyGroup>
     <TargetFrameworks>net10.0;net8.0</TargetFrameworks>
     <Nullable>enable</Nullable>
-    <Authors>Marcelo Paiva</Authors>
-    <Company>Softprime</Company>
     <Description>Implementação moderna dos contratos de persistência do Softprime.Framework.DAL para Entity Framework Core</Description>
-    <Copyright>Softprime</Copyright>
-    <PackageProjectUrl>https://github.com/softprime/Softprime.Framework</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/softprime/Softprime.Framework</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
     <PackageTags>Softprime;Framework;EFCore;ORM</PackageTags>
-    <PackageIcon>logo-nuget.png</PackageIcon>
-    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Version>3.0.0</Version>
   </PropertyGroup>
 

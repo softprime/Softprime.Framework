@@ -1,0 +1,36 @@
+Softprime.Framework.DAL.Entity.IEntity
+Softprime.Framework.DAL.Entity.IEntity.GetSignatureProperties() -> System.Collections.Generic.IEnumerable<System.Reflection.PropertyInfo>
+Softprime.Framework.DAL.Entity.IEntity.IsTransient() -> bool
+Softprime.Framework.DAL.Entity.IEntity<TId>
+Softprime.Framework.DAL.Entity.IEntity<TId>.Id.get -> TId
+Softprime.Framework.DAL.ITenant
+Softprime.Framework.DAL.ITenant.AssemblyMappingName.get -> string
+Softprime.Framework.DAL.ITenant.ConnectionString.get -> string
+Softprime.Framework.DAL.ITenant.TenantKey.get -> string
+Softprime.Framework.DAL.IUnitOfWork
+Softprime.Framework.DAL.IUnitOfWork.Repository<T>() -> Softprime.Framework.DAL.Repository.IRepository<T>
+Softprime.Framework.DAL.IUnitOfWork.SaveChanges() -> void
+Softprime.Framework.DAL.IUnitOfWorkFactory<T>
+Softprime.Framework.DAL.IUnitOfWorkFactory<T>.Create() -> T
+Softprime.Framework.DAL.Repository.IRepository<T>
+Softprime.Framework.DAL.Repository.IRepository<T>.All() -> System.Linq.IQueryable<T>
+Softprime.Framework.DAL.Repository.IRepository<T>.Delete(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> void
+Softprime.Framework.DAL.Repository.IRepository<T>.Delete(T entity) -> void
+Softprime.Framework.DAL.Repository.IRepository<T>.DeleteAsync(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> System.Threading.Tasks.Task
+Softprime.Framework.DAL.Repository.IRepository<T>.DeleteAsync(T entity) -> System.Threading.Tasks.Task
+Softprime.Framework.DAL.Repository.IRepository<T>.Find(System.Linq.Expressions.Expression<System.Func<T, bool>> filter, out int total, int index = 0, int size = 50) -> System.Linq.IQueryable<T>
+Softprime.Framework.DAL.Repository.IRepository<T>.Find(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> System.Linq.IQueryable<T>
+Softprime.Framework.DAL.Repository.IRepository<T>.Get(object key) -> T
+Softprime.Framework.DAL.Repository.IRepository<T>.Get(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> T
+Softprime.Framework.DAL.Repository.IRepository<T>.GetAsync(object key) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.DAL.Repository.IRepository<T>.GetAsync(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.DAL.Repository.IRepository<T>.Load(object key) -> T
+Softprime.Framework.DAL.Repository.IRepository<T>.LoadAsync(object key) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.DAL.Repository.IRepository<T>.Merge(T entity) -> T
+Softprime.Framework.DAL.Repository.IRepository<T>.MergeAsync(T entity) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.DAL.Repository.IRepository<T>.Save(T entity) -> T
+Softprime.Framework.DAL.Repository.IRepository<T>.SaveAsync(T entity) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.DAL.Repository.IRepository<T>.SaveOrUpdate(T entity) -> T
+Softprime.Framework.DAL.Repository.IRepository<T>.SaveOrUpdateAsync(T entity) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.DAL.Repository.IRepository<T>.Update(T entity) -> void
+Softprime.Framework.DAL.Repository.IRepository<T>.UpdateAsync(T entity) -> System.Threading.Tasks.Task

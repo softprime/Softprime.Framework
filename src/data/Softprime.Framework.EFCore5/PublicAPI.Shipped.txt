@@ -1,0 +1,34 @@
+Softprime.Framework.EFCore5.EFRepository<T>
+Softprime.Framework.EFCore5.EFRepository<T>.All() -> System.Linq.IQueryable<T>
+Softprime.Framework.EFCore5.EFRepository<T>.Context -> Microsoft.EntityFrameworkCore.DbContext
+Softprime.Framework.EFCore5.EFRepository<T>.DbSet.get -> Microsoft.EntityFrameworkCore.DbSet<T>
+Softprime.Framework.EFCore5.EFRepository<T>.Delete(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> void
+Softprime.Framework.EFCore5.EFRepository<T>.Delete(T entity) -> void
+Softprime.Framework.EFCore5.EFRepository<T>.DeleteAsync(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> System.Threading.Tasks.Task
+Softprime.Framework.EFCore5.EFRepository<T>.DeleteAsync(T entity) -> System.Threading.Tasks.Task
+Softprime.Framework.EFCore5.EFRepository<T>.Dispose() -> void
+Softprime.Framework.EFCore5.EFRepository<T>.EFRepository(Microsoft.EntityFrameworkCore.DbContext context) -> void
+Softprime.Framework.EFCore5.EFRepository<T>.Find(System.Linq.Expressions.Expression<System.Func<T, bool>> filter, out int total, int index = 0, int size = 50) -> System.Linq.IQueryable<T>
+Softprime.Framework.EFCore5.EFRepository<T>.Find(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> System.Linq.IQueryable<T>
+Softprime.Framework.EFCore5.EFRepository<T>.Get(object key) -> T
+Softprime.Framework.EFCore5.EFRepository<T>.Get(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> T
+Softprime.Framework.EFCore5.EFRepository<T>.GetAsync(object key) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.EFCore5.EFRepository<T>.GetAsync(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.EFCore5.EFRepository<T>.Load(object key) -> T
+Softprime.Framework.EFCore5.EFRepository<T>.LoadAsync(object key) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.EFCore5.EFRepository<T>.Merge(T entity) -> T
+Softprime.Framework.EFCore5.EFRepository<T>.MergeAsync(T entity) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.EFCore5.EFRepository<T>.Save(T entity) -> T
+Softprime.Framework.EFCore5.EFRepository<T>.SaveAsync(T entity) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.EFCore5.EFRepository<T>.SaveOrUpdate(T entity) -> T
+Softprime.Framework.EFCore5.EFRepository<T>.SaveOrUpdateAsync(T entity) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.EFCore5.EFRepository<T>.Update(T entity) -> void
+Softprime.Framework.EFCore5.EFRepository<T>.UpdateAsync(T entity) -> System.Threading.Tasks.Task
+Softprime.Framework.EFCore5.EFUnitOfWork<T>
+Softprime.Framework.EFCore5.EFUnitOfWork<T>.DbContext.get -> Microsoft.EntityFrameworkCore.DbContext
+Softprime.Framework.EFCore5.EFUnitOfWork<T>.Dispose() -> void
+Softprime.Framework.EFCore5.EFUnitOfWork<T>.EFUnitOfWork(T instance) -> void
+Softprime.Framework.EFCore5.EFUnitOfWork<T>.Repository<TEntity>() -> Softprime.Framework.DAL.Repository.IRepository<TEntity>
+Softprime.Framework.EFCore5.EFUnitOfWork<T>.SaveChanges() -> void
+virtual Softprime.Framework.EFCore5.EFRepository<T>.Dispose(bool disposing) -> void
+virtual Softprime.Framework.EFCore5.EFUnitOfWork<T>.Dispose(bool disposing) -> void

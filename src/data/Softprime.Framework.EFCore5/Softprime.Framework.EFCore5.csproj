@@ -2,22 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Authors>Marcelo Paiva</Authors>
-    <Company>Softprime</Company>
-    <Product></Product>
     <Description>Implementação da interface Softprime.Framework.DAL para EntityFramework Core 5</Description>
-    <Copyright>Softprime</Copyright>
-    <PackageProjectUrl>https://github.com/softprime/Softprime.Framework</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/softprime/Softprime.Framework</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PackageTags>Softprime;Framework</PackageTags>
-    <PackageIcon>logo-nuget.png</PackageIcon>
-    <PackageIconUrl />
-    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>2.0.0</Version>
-    <PackageLicenseExpression></PackageLicenseExpression>
-    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <!-- Sem PackageValidationBaselineVersion: Baseline 2.0.0 no NuGet usa namespace Softprime.Framework.EF -->
   </PropertyGroup>
   
   <ItemGroup>

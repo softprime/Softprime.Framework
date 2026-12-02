@@ -1,0 +1,23 @@
+<Project>
+  <PropertyGroup>
+    <Authors>Marcelo Paiva</Authors>
+    <Company>Softprime</Company>
+    <Copyright>Softprime</Copyright>
+    <PackageProjectUrl>https://github.com/softprime/Softprime.Framework</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/softprime/Softprime.Framework</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>Softprime;Framework</PackageTags>
+    <PackageIcon>logo-nuget.png</PackageIcon>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <Version>2.0.0</Version>
+    <EnablePackageValidation>true</EnablePackageValidation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" Condition="Exists('PublicAPI.Shipped.txt')" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" Condition="Exists('PublicAPI.Unshipped.txt')" />
+  </ItemGroup>
+</Project>

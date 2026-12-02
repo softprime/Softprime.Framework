@@ -1,0 +1,31 @@
+Softprime.Framework.Api.Dto.Default.DtoBase<TId>
+Softprime.Framework.Api.Dto.Default.DtoBase<TId>.DtoBase() -> void
+Softprime.Framework.Api.Dto.Default.DtoBase<TId>.Id.get -> TId
+Softprime.Framework.Api.Dto.Default.DtoBase<TId>.Id.set -> void
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.HasNextPage.get -> bool
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.HasNextPage.set -> void
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.HasPreviousPage.get -> bool
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.HasPreviousPage.set -> void
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.PagedResultDto() -> void
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.PageIndex.get -> int
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.PageIndex.set -> void
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.PageSize.get -> int
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.PageSize.set -> void
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.Results.get -> System.Collections.Generic.IEnumerable<TDto>
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.Results.set -> void
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.TotalCount.get -> int
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.TotalCount.set -> void
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.TotalPages.get -> int
+Softprime.Framework.Api.Dto.Default.PagedResultDto<TDto>.TotalPages.set -> void
+Softprime.Framework.Api.Dto.IDto<TId>
+Softprime.Framework.Api.Dto.IDto<TId>.Id.get -> TId
+Softprime.Framework.Api.Dto.IDto<TId>.Id.set -> void
+Softprime.Framework.Api.Dto.IPagedResult<TDto>
+Softprime.Framework.Api.Dto.IPagedResult<TDto>.HasNextPage.get -> bool
+Softprime.Framework.Api.Dto.IPagedResult<TDto>.HasPreviousPage.get -> bool
+Softprime.Framework.Api.Dto.IPagedResult<TDto>.PageIndex.get -> int
+Softprime.Framework.Api.Dto.IPagedResult<TDto>.PageSize.get -> int
+Softprime.Framework.Api.Dto.IPagedResult<TDto>.Results.get -> System.Collections.Generic.IEnumerable<TDto>
+Softprime.Framework.Api.Dto.IPagedResult<TDto>.TotalCount.get -> int
+Softprime.Framework.Api.Dto.IPagedResult<TDto>.TotalPages.get -> int

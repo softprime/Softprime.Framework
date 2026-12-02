@@ -1,0 +1,34 @@
+Softprime.Framework.Api.Client.ApiClient<T, TId>
+Softprime.Framework.Api.Client.ApiClient<T, TId>.ApiClient(string uriService, string baseUrl) -> void
+Softprime.Framework.Api.Client.ApiClient<T, TId>.ApiClient(string uriService, string baseUrl, string apiKey) -> void
+Softprime.Framework.Api.Client.ApiClient<T, TId>.ApiClient(string uriService, string baseUrl, string apiKey, string tenantKey) -> void
+Softprime.Framework.Api.Client.ApiClient<T, TId>.Delete(TId id) -> System.Threading.Tasks.Task
+Softprime.Framework.Api.Client.ApiClient<T, TId>.Get() -> System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<T>>
+Softprime.Framework.Api.Client.ApiClient<T, TId>.Get(int page, int size) -> System.Threading.Tasks.Task<Softprime.Framework.Api.Dto.IPagedResult<T>>
+Softprime.Framework.Api.Client.ApiClient<T, TId>.Get(TId id) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.Api.Client.ApiClient<T, TId>.Post(T obj) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.Api.Client.ApiClient<T, TId>.Put(T obj) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.Api.Client.ApiClientBase
+Softprime.Framework.Api.Client.ApiClientBase.ApiClientBase(string uriService, string baseUrl) -> void
+Softprime.Framework.Api.Client.ApiClientBase.ApiClientBase(string uriService, string baseUrl, string apiKey) -> void
+Softprime.Framework.Api.Client.ApiClientBase.ApiClientBase(string uriService, string baseUrl, string apiKey, string tenantKey) -> void
+Softprime.Framework.Api.Client.ApiClientBase.Client.get -> System.Net.Http.HttpClient
+Softprime.Framework.Api.Client.ApiClientBase.Result<TResult>(System.Net.Http.HttpResponseMessage response) -> System.Threading.Tasks.Task<TResult>
+Softprime.Framework.Api.Client.ApiClientBase.UriService.get -> string
+Softprime.Framework.Api.Client.ApiClientTyped<T, TId>
+Softprime.Framework.Api.Client.ApiClientTyped<T, TId>.ApiClientTyped(string uriService, string baseUrl) -> void
+Softprime.Framework.Api.Client.ApiClientTyped<T, TId>.ApiClientTyped(string uriService, string baseUrl, string apiKey) -> void
+Softprime.Framework.Api.Client.ApiClientTyped<T, TId>.ApiClientTyped(string uriService, string baseUrl, string apiKey, string tenantKey) -> void
+Softprime.Framework.Api.Client.ApiException
+Softprime.Framework.Api.Client.ApiException.ApiException(string message) -> void
+Softprime.Framework.Api.Client.Helpers.JsonExtensions
+Softprime.Framework.Api.Client.IApiClient<T, TId>
+Softprime.Framework.Api.Client.IApiClient<T, TId>.Delete(TId id) -> System.Threading.Tasks.Task
+Softprime.Framework.Api.Client.IApiClient<T, TId>.Get() -> System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<T>>
+Softprime.Framework.Api.Client.IApiClient<T, TId>.Get(int page, int size) -> System.Threading.Tasks.Task<Softprime.Framework.Api.Dto.IPagedResult<T>>
+Softprime.Framework.Api.Client.IApiClient<T, TId>.Get(TId id) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.Api.Client.IApiClient<T, TId>.Post(T obj) -> System.Threading.Tasks.Task<T>
+Softprime.Framework.Api.Client.IApiClient<T, TId>.Put(T obj) -> System.Threading.Tasks.Task<T>
+static Softprime.Framework.Api.Client.Helpers.JsonExtensions.PostAsJsonAsync<TModel>(this System.Net.Http.HttpClient client, string requestUrl, TModel model) -> System.Threading.Tasks.Task<System.Net.Http.HttpResponseMessage>
+static Softprime.Framework.Api.Client.Helpers.JsonExtensions.PutAsJsonAsync<TModel>(this System.Net.Http.HttpClient client, string requestUrl, TModel model) -> System.Threading.Tasks.Task<System.Net.Http.HttpResponseMessage>
+static Softprime.Framework.Api.Client.Helpers.JsonExtensions.ReadAsAsync<TModel>(this System.Net.Http.HttpContent httpContent) -> System.Threading.Tasks.Task<TModel>
