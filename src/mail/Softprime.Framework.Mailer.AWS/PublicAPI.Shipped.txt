@@ -1,0 +1,9 @@
+Softprime.Framework.Mailer.AWS.AWSDispatcher
+Softprime.Framework.Mailer.AWS.AWSDispatcher.AWSDispatcher(Softprime.Framework.Mailer.AWS.AWSSettings settings) -> void
+Softprime.Framework.Mailer.AWS.AWSDispatcher.Send(System.Net.Mail.MailAddress from, System.Net.Mail.MailAddress to, string subject, string htmlContent, string plainTextContent = null, System.Net.Mail.Attachment[] attachments = null) -> System.Threading.Tasks.Task<Softprime.Framework.Mailer.Models.MailerResponse>
+Softprime.Framework.Mailer.AWS.AWSSettings
+Softprime.Framework.Mailer.AWS.AWSSettings.AccessKey.get -> string
+Softprime.Framework.Mailer.AWS.AWSSettings.AccessKey.set -> void
+Softprime.Framework.Mailer.AWS.AWSSettings.AWSSettings() -> void
+Softprime.Framework.Mailer.AWS.AWSSettings.SecretKey.get -> string
+Softprime.Framework.Mailer.AWS.AWSSettings.SecretKey.set -> void

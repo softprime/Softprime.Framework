@@ -1,0 +1,311 @@
+const Softprime.Framework.Common.Extensions.Dates.Ago = "atrás" -> string
+const Softprime.Framework.Common.Extensions.Dates.Day = "dia" -> string
+const Softprime.Framework.Common.Extensions.Dates.Hour = "hora" -> string
+const Softprime.Framework.Common.Extensions.Dates.Minute = "minuto" -> string
+const Softprime.Framework.Common.Extensions.Dates.Month = "mês" -> string
+const Softprime.Framework.Common.Extensions.Dates.Second = "segundo" -> string
+const Softprime.Framework.Common.Extensions.Dates.Space = " " -> string
+const Softprime.Framework.Common.Extensions.Dates.Year = "ano" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.Alpha = "[^a-zA-Z]" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.AlphaNumeric = "[^a-zA-Z0-9]" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.AlphaNumericSpace = "[^a-zA-Z0-9\\s]" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.CreditCardAmericanExpress = "^(?:(?:[3][4|7])(?:\\d{13}))$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.CreditCardCarteBlanche = "^(?:(?:[3](?:[0][0-5]|[6|8]))(?:\\d{11,12}))$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.CreditCardDinersClub = "^(?:(?:[3](?:[0][0-5]|[6|8]))(?:\\d{11,12}))$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.CreditCardDiscover = "^(?:(?:6011)(?:\\d{12}))$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.CreditCardEnRoute = "^(?:(?:[2](?:014|149))(?:\\d{11}))$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.CreditCardJcb = "^(?:(?:(?:2131|1800)(?:\\d{11}))$|^(?:(?:3)(?:\\d{15})))$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.CreditCardMasterCard = "^(?:(?:[5][1-5])(?:\\d{14}))$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.CreditCardStripNonNumeric = "(\\-|\\s|\\D)*" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.CreditCardVisa = "^(?:(?:[4])(?:\\d{12}|\\d{15}))$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.Email = "^([0-9a-zA-Z]+[-._&]+)*[0-9a-zA-Z]+[-._&]*?@([-0-9a-zA-Z]+[.])+[a-zA-Z]{2,6}$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.EmbeddedClassNameMatch = "(?<=^_).*?(?=_)" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.EmbeddedClassNameReplace = "^_.*?_" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.EmbeddedClassNameUnderscoreMatch = "(?<=^UNDERSCORE).*?(?=UNDERSCORE)" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.EmbeddedClassNameUnderscoreReplace = "^UNDERSCORE.*?UNDERSCORE" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.Guid = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.IpAddress = "^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.LowerCase = "^[a-z]+$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.Numeric = "[^0-9]" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.SocialSecurity = "^\\d{3}[-]?\\d{2}[-]?\\d{4}$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.SqlEqual = "\\=" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.SqlGreater = "\\>" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.SqlGreaterOrEqual = "\\>.*\\=" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.SqlIs = "\\x20is\\x20" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.SqlIsNot = "\\x20is\\x20not\\x20" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.SqlLess = "\\<" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.SqlLessOrEqual = "\\<.*\\=" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.SqlLike = "\\x20like\\x20" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.SqlNotEqual = "\\<.*\\>" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.SqlNotLike = "\\x20not\\x20like\\x20" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.StrongPassword = "(?=^.{8,255}$)((?=.*\\d)(?=.*[A-Z])(?=.*[a-z])|(?=.*\\d)(?=.*[^A-Za-z0-9])(?=.*[a-z])|(?=.*[^A-Za-z0-9])(?=.*[A-Z])(?=.*[a-z])|(?=.*\\d)(?=.*[A-Z])(?=.*[^A-Za-z0-9]))^.*" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.UpperCase = "^[A-Z]+$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.Url = "^^(ht|f)tp(s?)\\:\\/\\/[0-9a-zA-Z]([-.\\w]*[0-9a-zA-Z])*(:(0-9)*)*(\\/?)([a-zA-Z0-9\\-\\.\\?\\,\\'\\/\\\\\\+&%\\$#_=]*)?$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.UsCurrency = "^\\$(([1-9]\\d*|([1-9]\\d{0,2}(\\,\\d{3})*))(\\.\\d{1,2})?|(\\.\\d{1,2}))$|^\\$[0](.00)?$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.UsTelephone = "^[01]?[- .]?(\\([2-9]\\d{2}\\)|[2-9]\\d{2})[- .]?\\d{3}[- .]?\\d{4}$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.UsZipcode = "^\\d{5}$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.UsZipcodePlusFour = "^\\d{5}((-|\\s)?\\d{4})$" -> string
+const Softprime.Framework.Common.Extensions.RegexPattern.UsZipcodePlusFourOptional = "^\\d{5}((-|\\s)?\\d{4})?$" -> string
+override Softprime.Framework.Common.Annotations.CompareAttribute.IsValid(object value, System.ComponentModel.DataAnnotations.ValidationContext validationContext) -> System.ComponentModel.DataAnnotations.ValidationResult
+override Softprime.Framework.Common.Annotations.CpfCnpjAttribute.IsValid(object value) -> bool
+override Softprime.Framework.Common.Annotations.RequiredIfAttribute.IsValid(object value, System.ComponentModel.DataAnnotations.ValidationContext validationContext) -> System.ComponentModel.DataAnnotations.ValidationResult
+override Softprime.Framework.Common.Helpers.NumberToText.ToString() -> string
+Softprime.Framework.Common.Annotations.CompareAttribute
+Softprime.Framework.Common.Annotations.CompareAttribute.CompareAttribute(string otherProperty) -> void
+Softprime.Framework.Common.Annotations.CompareAttribute.OtherProperty.get -> string
+Softprime.Framework.Common.Annotations.ConditionalAttributeBase
+Softprime.Framework.Common.Annotations.ConditionalAttributeBase.ConditionalAttributeBase() -> void
+Softprime.Framework.Common.Annotations.ConditionalAttributeBase.ConditionalAttributeBase(string errorMessage) -> void
+Softprime.Framework.Common.Annotations.ConditionalAttributeBase.GetDependentFieldValue(string dependentProperty, System.ComponentModel.DataAnnotations.ValidationContext validationContext) -> object
+Softprime.Framework.Common.Annotations.ConditionalAttributeBase.ShouldRunValidation(object value, string dependentProperty, object targetValue, System.ComponentModel.DataAnnotations.ValidationContext validationContext) -> bool
+Softprime.Framework.Common.Annotations.CpfCnpjAttribute
+Softprime.Framework.Common.Annotations.CpfCnpjAttribute.CpfCnpjAttribute() -> void
+Softprime.Framework.Common.Annotations.DateRangeAttribute
+Softprime.Framework.Common.Annotations.DateRangeAttribute.DateRangeAttribute(int startDaysFromNow, int endDaysFromNow) -> void
+Softprime.Framework.Common.Annotations.RequiredIfAttribute
+Softprime.Framework.Common.Annotations.RequiredIfAttribute.DependentProperty.get -> string
+Softprime.Framework.Common.Annotations.RequiredIfAttribute.DependentProperty.set -> void
+Softprime.Framework.Common.Annotations.RequiredIfAttribute.RequiredIfAttribute(string dependentProperty, object targetValue) -> void
+Softprime.Framework.Common.Annotations.RequiredIfAttribute.RequiredIfAttribute(string dependentProperty, object targetValue, string errorMessage) -> void
+Softprime.Framework.Common.Annotations.RequiredIfAttribute.TargetValue.get -> object
+Softprime.Framework.Common.Annotations.RequiredIfAttribute.TargetValue.set -> void
+Softprime.Framework.Common.Extensions.Database
+Softprime.Framework.Common.Extensions.Dates
+Softprime.Framework.Common.Extensions.Exceptions
+Softprime.Framework.Common.Extensions.Inflector
+Softprime.Framework.Common.Extensions.IO
+Softprime.Framework.Common.Extensions.Linq
+Softprime.Framework.Common.Extensions.Numeric
+Softprime.Framework.Common.Extensions.Objects
+Softprime.Framework.Common.Extensions.RegexPattern
+Softprime.Framework.Common.Extensions.RegexPattern.RegexPattern() -> void
+Softprime.Framework.Common.Extensions.SlugHelper
+Softprime.Framework.Common.Extensions.SlugHelper.ApplyReplacements(string str, System.Collections.Generic.Dictionary<string, string> replacements) -> string
+Softprime.Framework.Common.Extensions.SlugHelper.CleanWhiteSpace(string str, bool collapse) -> string
+Softprime.Framework.Common.Extensions.SlugHelper.Config
+Softprime.Framework.Common.Extensions.SlugHelper.Config.CharacterReplacements.get -> System.Collections.Generic.Dictionary<string, string>
+Softprime.Framework.Common.Extensions.SlugHelper.Config.CharacterReplacements.set -> void
+Softprime.Framework.Common.Extensions.SlugHelper.Config.CollapseWhiteSpace.get -> bool
+Softprime.Framework.Common.Extensions.SlugHelper.Config.CollapseWhiteSpace.set -> void
+Softprime.Framework.Common.Extensions.SlugHelper.Config.Config() -> void
+Softprime.Framework.Common.Extensions.SlugHelper.Config.DeniedCharactersRegex.get -> string
+Softprime.Framework.Common.Extensions.SlugHelper.Config.DeniedCharactersRegex.set -> void
+Softprime.Framework.Common.Extensions.SlugHelper.Config.ForceLowerCase.get -> bool
+Softprime.Framework.Common.Extensions.SlugHelper.Config.ForceLowerCase.set -> void
+Softprime.Framework.Common.Extensions.SlugHelper.DeleteCharacters(string str, string regex) -> string
+Softprime.Framework.Common.Extensions.SlugHelper.GenerateSlug(string str) -> string
+Softprime.Framework.Common.Extensions.SlugHelper.RemoveDiacritics(string str) -> string
+Softprime.Framework.Common.Extensions.SlugHelper.SlugHelper() -> void
+Softprime.Framework.Common.Extensions.SlugHelper.SlugHelper(Softprime.Framework.Common.Extensions.SlugHelper.Config config) -> void
+Softprime.Framework.Common.Extensions.SlugHelper._config.get -> Softprime.Framework.Common.Extensions.SlugHelper.Config
+Softprime.Framework.Common.Extensions.SlugHelper._config.set -> void
+Softprime.Framework.Common.Extensions.Streams
+Softprime.Framework.Common.Extensions.Strings
+Softprime.Framework.Common.Extensions.Validation
+Softprime.Framework.Common.Helpers.AsyncHelper
+Softprime.Framework.Common.Helpers.AsyncHelper.AsyncHelper() -> void
+Softprime.Framework.Common.Helpers.EnumHelper
+Softprime.Framework.Common.Helpers.GeoHelper
+Softprime.Framework.Common.Helpers.GeoHelper.GeoHelper() -> void
+Softprime.Framework.Common.Helpers.NumberToText
+Softprime.Framework.Common.Helpers.NumberToText.NumberToText() -> void
+Softprime.Framework.Common.Helpers.NumberToText.NumberToText(decimal dec) -> void
+Softprime.Framework.Common.Helpers.NumberToText.SetNumero(decimal dec) -> void
+Softprime.Framework.Common.Helpers.PluginLoader<T>
+Softprime.Framework.Common.Helpers.ResourceExtractor
+Softprime.Framework.Common.Helpers.ResourcesHelper
+Softprime.Framework.Common.Helpers.ResourcesHelper.ResourcesHelper() -> void
+Softprime.Framework.Common.Security.Crypto
+Softprime.Framework.Common.Security.Crypto.Crypto() -> void
+Softprime.Framework.Common.Security.CryptoFile
+Softprime.Framework.Common.Security.CryptoFile.CryptoFile() -> void
+Softprime.Framework.Common.Security.CryptoString
+Softprime.Framework.Common.Security.CryptoString.CryptoString() -> void
+Softprime.Framework.Common.Security.HashAlgorithmType
+Softprime.Framework.Common.Security.HashAlgorithmType.Md5 = 0 -> Softprime.Framework.Common.Security.HashAlgorithmType
+Softprime.Framework.Common.Security.HashAlgorithmType.Sha1 = 1 -> Softprime.Framework.Common.Security.HashAlgorithmType
+Softprime.Framework.Common.Security.HashAlgorithmType.Sha256 = 2 -> Softprime.Framework.Common.Security.HashAlgorithmType
+Softprime.Framework.Common.Security.HashAlgorithmType.Sha384 = 3 -> Softprime.Framework.Common.Security.HashAlgorithmType
+Softprime.Framework.Common.Security.HashAlgorithmType.Sha512 = 4 -> Softprime.Framework.Common.Security.HashAlgorithmType
+Softprime.Framework.Common.Security.RandomPassword
+Softprime.Framework.Common.Security.RandomPassword.RandomPassword() -> void
+Softprime.Framework.Common.Security.SimpleHash
+Softprime.Framework.Common.Security.SimpleHash.SimpleHash() -> void
+Softprime.Framework.Common.Validations
+Softprime.Framework.Common.Validations.Validations() -> void
+static extern Softprime.Framework.Common.Security.CryptoFile.ZeroMemory(System.IntPtr destination, int length) -> bool
+static Softprime.Framework.Common.Annotations.CompareAttribute.FormatPropertyForClientValidation(string property) -> string
+static Softprime.Framework.Common.Extensions.Database.GetDbType(System.Type type) -> System.Data.DbType
+static Softprime.Framework.Common.Extensions.Database.GetSqlDBType(this System.Data.DbType dbType) -> System.Data.SqlDbType
+static Softprime.Framework.Common.Extensions.Database.Load<T>(this System.Data.IDataReader rdr, T item, System.Collections.Generic.List<string> columnNames) -> void
+static Softprime.Framework.Common.Extensions.Database.LoadValueType<T>(this System.Data.IDataReader rdr, ref T item) -> void
+static Softprime.Framework.Common.Extensions.Database.ToEnumerable<T>(this System.Data.IDataReader rdr, System.Collections.Generic.List<string> columnNames, System.Func<object, object> onItemCreated) -> System.Collections.Generic.IEnumerable<T>
+static Softprime.Framework.Common.Extensions.Database.ToEnumerableValueType<T>(this System.Data.IDataReader rdr) -> System.Collections.Generic.IEnumerable<T>
+static Softprime.Framework.Common.Extensions.Database.ToList<T>(this System.Data.IDataReader rdr) -> System.Collections.Generic.List<T>
+static Softprime.Framework.Common.Extensions.Database.ToList<T>(this System.Data.IDataReader rdr, System.Func<object, object> onItemCreated) -> System.Collections.Generic.List<T>
+static Softprime.Framework.Common.Extensions.Dates.CountWeekdays(this System.DateTime startTime, System.DateTime endTime) -> int
+static Softprime.Framework.Common.Extensions.Dates.CountWeekends(this System.DateTime startTime, System.DateTime endTime) -> int
+static Softprime.Framework.Common.Extensions.Dates.DaysAgo(this int days) -> System.DateTime
+static Softprime.Framework.Common.Extensions.Dates.DaysFromNow(this int days) -> System.DateTime
+static Softprime.Framework.Common.Extensions.Dates.Diff(this System.DateTime dateOne, System.DateTime dateTwo) -> System.TimeSpan
+static Softprime.Framework.Common.Extensions.Dates.DiffDays(this string dateOne, string dateTwo) -> double
+static Softprime.Framework.Common.Extensions.Dates.DiffDays(this System.DateTime dateOne, System.DateTime dateTwo) -> double
+static Softprime.Framework.Common.Extensions.Dates.DiffHours(this string dateOne, string dateTwo) -> double
+static Softprime.Framework.Common.Extensions.Dates.DiffHours(this System.DateTime dateOne, System.DateTime dateTwo) -> double
+static Softprime.Framework.Common.Extensions.Dates.DiffMinutes(this string dateOne, string dateTwo) -> double
+static Softprime.Framework.Common.Extensions.Dates.DiffMinutes(this System.DateTime dateOne, System.DateTime dateTwo) -> double
+static Softprime.Framework.Common.Extensions.Dates.GetAge(this System.DateTime dateOfBirth, System.DateTime dateAsAt) -> int
+static Softprime.Framework.Common.Extensions.Dates.GetDateDayWithSuffix(this System.DateTime date) -> string
+static Softprime.Framework.Common.Extensions.Dates.GetFormattedMonthAndDay(this System.DateTime date) -> string
+static Softprime.Framework.Common.Extensions.Dates.HoursAgo(this int hours) -> System.DateTime
+static Softprime.Framework.Common.Extensions.Dates.HoursFromNow(this int hours) -> System.DateTime
+static Softprime.Framework.Common.Extensions.Dates.IsDate(this object dt) -> bool
+static Softprime.Framework.Common.Extensions.Dates.IsWeekDay(this System.DateTime dt) -> bool
+static Softprime.Framework.Common.Extensions.Dates.IsWeekEnd(this System.DateTime dt) -> bool
+static Softprime.Framework.Common.Extensions.Dates.MinutesAgo(this int minutes) -> System.DateTime
+static Softprime.Framework.Common.Extensions.Dates.MinutesFromNow(this int minutes) -> System.DateTime
+static Softprime.Framework.Common.Extensions.Dates.ReadableDiff(this System.DateTime startTime, System.DateTime endTime) -> string
+static Softprime.Framework.Common.Extensions.Dates.SecondsAgo(this int seconds) -> System.DateTime
+static Softprime.Framework.Common.Extensions.Dates.SecondsFromNow(this int seconds) -> System.DateTime
+static Softprime.Framework.Common.Extensions.Dates.TimeDiff(this System.DateTime startTime, System.DateTime endTime) -> string
+static Softprime.Framework.Common.Extensions.Exceptions.GetMessage(this System.Exception exception) -> string
+static Softprime.Framework.Common.Extensions.Inflector.AddOrdinalSuffix(this string number) -> string
+static Softprime.Framework.Common.Extensions.Inflector.AddUnderscores(this string pascalCasedWord) -> string
+static Softprime.Framework.Common.Extensions.Inflector.ConvertUnderscoresToDashes(this string underscoredWord) -> string
+static Softprime.Framework.Common.Extensions.Inflector.MakeInitialCaps(this string word) -> string
+static Softprime.Framework.Common.Extensions.Inflector.MakeInitialLowerCase(this string word) -> string
+static Softprime.Framework.Common.Extensions.Inflector.MakePlural(this string word) -> string
+static Softprime.Framework.Common.Extensions.Inflector.MakeSingular(this string word) -> string
+static Softprime.Framework.Common.Extensions.Inflector.ToCamelCase(this string lowercaseAndUnderscoredWord) -> string
+static Softprime.Framework.Common.Extensions.Inflector.ToHumanCase(this string lowercaseAndUnderscoredWord) -> string
+static Softprime.Framework.Common.Extensions.Inflector.ToPascalCase(this string lowercaseAndUnderscoredWord) -> string
+static Softprime.Framework.Common.Extensions.Inflector.ToPascalCase(this string text, bool removeUnderscores) -> string
+static Softprime.Framework.Common.Extensions.Inflector.ToProper(this string sourceString) -> string
+static Softprime.Framework.Common.Extensions.Inflector.ToTitleCase(this string word) -> string
+static Softprime.Framework.Common.Extensions.IO.CreateToFile(this string fileText, string absolutePath) -> void
+static Softprime.Framework.Common.Extensions.IO.GetFileText(this string absolutePath) -> string
+static Softprime.Framework.Common.Extensions.IO.MimeType(this string strFileName) -> string
+static Softprime.Framework.Common.Extensions.IO.ReadWebPage(string url) -> string
+static Softprime.Framework.Common.Extensions.IO.UpdateFileText(this string absolutePath, string lookFor, string replaceWith) -> void
+static Softprime.Framework.Common.Extensions.IO.WriteToFile(this string absolutePath, string fileText) -> void
+static Softprime.Framework.Common.Extensions.Linq.GetConstantValue(this System.Linq.Expressions.Expression exp) -> object
+static Softprime.Framework.Common.Extensions.Linq.IsConstraint(this System.Linq.Expressions.Expression exp) -> bool
+static Softprime.Framework.Common.Extensions.Linq.ParseObjectValue(this System.Linq.Expressions.LambdaExpression expression) -> string
+static Softprime.Framework.Common.Extensions.Numeric.IsEven(this int value) -> bool
+static Softprime.Framework.Common.Extensions.Numeric.IsInteger(this string sItem) -> bool
+static Softprime.Framework.Common.Extensions.Numeric.IsNaturalNumber(this string sItem) -> bool
+static Softprime.Framework.Common.Extensions.Numeric.IsNumber(this string sItem) -> bool
+static Softprime.Framework.Common.Extensions.Numeric.IsOdd(this int value) -> bool
+static Softprime.Framework.Common.Extensions.Numeric.IsWholeNumber(this string sItem) -> bool
+static Softprime.Framework.Common.Extensions.Numeric.Random() -> double
+static Softprime.Framework.Common.Extensions.Numeric.Random(int high) -> int
+static Softprime.Framework.Common.Extensions.Numeric.Random(int low, int high) -> int
+static Softprime.Framework.Common.Extensions.Numeric.Truncate(this double value, int precision) -> double
+static Softprime.Framework.Common.Extensions.Objects.ChangeTypeTo(this object value, System.Type conversionType) -> object
+static Softprime.Framework.Common.Extensions.Objects.ChangeTypeTo<T>(this object value) -> object
+static Softprime.Framework.Common.Extensions.Objects.CopyTo<T>(this object from, T to) -> T
+static Softprime.Framework.Common.Extensions.Objects.FromDictionary<T>(this System.Collections.Generic.Dictionary<string, object> settings, T item) -> T
+static Softprime.Framework.Common.Extensions.Objects.ToDictionary(this object value) -> System.Collections.Generic.Dictionary<string, object>
+static Softprime.Framework.Common.Extensions.Streams.ReadFully(this System.IO.Stream stream) -> byte[]
+static Softprime.Framework.Common.Extensions.Strings.AsciiToUnicode(this int asciiCode) -> string
+static Softprime.Framework.Common.Extensions.Strings.Chop(this string sourceString) -> string
+static Softprime.Framework.Common.Extensions.Strings.Chop(this string sourceString, int removeFromEnd) -> string
+static Softprime.Framework.Common.Extensions.Strings.Chop(this string sourceString, string backDownTo) -> string
+static Softprime.Framework.Common.Extensions.Strings.Clip(this string sourceString) -> string
+static Softprime.Framework.Common.Extensions.Strings.Clip(this string sourceString, int removeFromBeginning) -> string
+static Softprime.Framework.Common.Extensions.Strings.Clip(this string sourceString, string removeUpTo) -> string
+static Softprime.Framework.Common.Extensions.Strings.Crop(this string sourceString, string startText, string endText) -> string
+static Softprime.Framework.Common.Extensions.Strings.EntityToText(this string entityText) -> string
+static Softprime.Framework.Common.Extensions.Strings.FastReplace(this string original, string pattern, string replacement) -> string
+static Softprime.Framework.Common.Extensions.Strings.FastReplace(this string original, string pattern, string replacement, System.StringComparison comparisonType) -> string
+static Softprime.Framework.Common.Extensions.Strings.FindMatches(this string source, string find) -> System.Collections.Generic.List<string>
+static Softprime.Framework.Common.Extensions.Strings.Matches(this string source, string compare) -> bool
+static Softprime.Framework.Common.Extensions.Strings.MatchesRegex(this string inputString, string matchPattern) -> bool
+static Softprime.Framework.Common.Extensions.Strings.MatchesTrimmed(this string source, string compare) -> bool
+static Softprime.Framework.Common.Extensions.Strings.OnlyNumbers(this string sourceString) -> string
+static Softprime.Framework.Common.Extensions.Strings.Pluralize(this int number, string sourceString) -> string
+static Softprime.Framework.Common.Extensions.Strings.PluralToSingular(this string sourceString) -> string
+static Softprime.Framework.Common.Extensions.Strings.RemoveAcentos(this string texto) -> string
+static Softprime.Framework.Common.Extensions.Strings.RemoveCharactersSpecial(this string texto, bool aceitaEspaco = true, bool substituiAcentos = true) -> string
+static Softprime.Framework.Common.Extensions.Strings.SingularToPlural(this string sourceString) -> string
+static Softprime.Framework.Common.Extensions.Strings.Squeeze(this string sourceString) -> string
+static Softprime.Framework.Common.Extensions.Strings.Strip(this string sourceString, string stripValue) -> string
+static Softprime.Framework.Common.Extensions.Strings.StripHtml(this string htmlString) -> string
+static Softprime.Framework.Common.Extensions.Strings.StripHtml(this string htmlString, string htmlPlaceHolder) -> string
+static Softprime.Framework.Common.Extensions.Strings.TextToEntity(this string textString) -> string
+static Softprime.Framework.Common.Extensions.Strings.ToAlphaNumericOnly(this string sourceString) -> string
+static Softprime.Framework.Common.Extensions.Strings.ToDelimitedList(this System.Collections.Generic.IEnumerable<string> list) -> string
+static Softprime.Framework.Common.Extensions.Strings.ToDelimitedList(this System.Collections.Generic.IEnumerable<string> list, string delimiter) -> string
+static Softprime.Framework.Common.Extensions.Strings.ToEnum<T>(this string value) -> T
+static Softprime.Framework.Common.Extensions.Strings.ToFormattedString(this string fmt, params object[] args) -> string
+static Softprime.Framework.Common.Extensions.Strings.ToWords(this string sourceString) -> string[]
+static Softprime.Framework.Common.Extensions.Strings.Truncate(this string value, int maxLength) -> string
+static Softprime.Framework.Common.Extensions.Validation.CleanCreditCardNumber(this string creditCard) -> string
+static Softprime.Framework.Common.Extensions.Validation.IsAlpha(this string evalString) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsAlphaNumeric(this string evalString) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsAlphaNumeric(this string evalString, bool allowSpaces) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCep(this string input) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCnpj(this string cnpj) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCpf(this string cpf) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCreditCardAmericanExpress(this string creditCard) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCreditCardAny(this string creditCard) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCreditCardBigFour(this string creditCard) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCreditCardCarteBlanche(this string creditCard) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCreditCardDinersClub(this string creditCard) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCreditCardDiscover(this string creditCard) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCreditCardEnRoute(this string creditCard) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCreditCardJcb(this string creditCard) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCreditCardMasterCard(this string creditCard) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsCreditCardVisa(this string creditCard) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsEmail(this string emailAddressString) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsGuid(this string guid) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsIpAddress(this string ipAddress) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsLowerCase(this string inputString) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsNumeric(this string evalString) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsSocialSecurityNumber(this string socialSecurityNumber) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsStringNumeric(this string str) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsStrongPassword(this string password) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsUpperCase(this string inputString) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsUrl(this string url) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsUsCurrency(this string currency) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsUsTelephoneNumber(this string telephoneNumber) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsValidLuhn(this int[] digits) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsZipCodeAny(this string zipCode) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsZipCodeFive(this string zipCode) -> bool
+static Softprime.Framework.Common.Extensions.Validation.IsZipCodeFivePlusFour(this string zipCode) -> bool
+static Softprime.Framework.Common.Helpers.AsyncHelper.RunSync(System.Func<System.Threading.Tasks.Task> func) -> void
+static Softprime.Framework.Common.Helpers.AsyncHelper.RunSync<TResult>(System.Func<System.Threading.Tasks.Task<TResult>> func) -> TResult
+static Softprime.Framework.Common.Helpers.EnumHelper.GetDescription(System.Type value, string name) -> string
+static Softprime.Framework.Common.Helpers.EnumHelper.GetDescription(this System.Enum value) -> string
+static Softprime.Framework.Common.Helpers.EnumHelper.GetDicionary(System.Type enumType) -> System.Collections.DictionaryEntry[]
+static Softprime.Framework.Common.Helpers.EnumHelper.GetEnumValue(System.Type value, string description) -> object
+static Softprime.Framework.Common.Helpers.EnumHelper.GetLocalizedName(this System.Enum enum) -> string
+static Softprime.Framework.Common.Helpers.EnumHelper.GetValueFromDescription<T>(string description) -> T
+static Softprime.Framework.Common.Helpers.GeoHelper.Distance(double latOri, double lngOri, double latDest, double lngDest) -> double
+static Softprime.Framework.Common.Helpers.PluginLoader<T>.LoadPlugins(string path) -> System.Collections.Generic.ICollection<T>
+static Softprime.Framework.Common.Helpers.ResourceExtractor.ExtractResourceString(this System.Reflection.Assembly assembly, string resourceName) -> string
+static Softprime.Framework.Common.Helpers.ResourceExtractor.ExtractResourceToFile(this System.Reflection.Assembly assembly, string resourceName, string filename) -> void
+static Softprime.Framework.Common.Helpers.ResourcesHelper.GetResourceContent(string baseName, System.Reflection.Assembly assembly, string resourceName) -> string
+static Softprime.Framework.Common.Security.Crypto.ByteArrayToString(byte[] inputArray) -> string
+static Softprime.Framework.Common.Security.Crypto.Md5Encrypt(string phrase) -> string
+static Softprime.Framework.Common.Security.Crypto.Sha1Encrypt(string phrase) -> string
+static Softprime.Framework.Common.Security.Crypto.Sha256Encrypt(string phrase) -> string
+static Softprime.Framework.Common.Security.Crypto.Sha384Encrypt(string phrase) -> string
+static Softprime.Framework.Common.Security.Crypto.Sha512Encrypt(string phrase) -> string
+static Softprime.Framework.Common.Security.CryptoFile.DecryptFile(string sInputFilename, string sOutputFilename, string sKey) -> void
+static Softprime.Framework.Common.Security.CryptoFile.EncryptFile(string sInputFilename, string sOutputFilename, string sKey) -> void
+static Softprime.Framework.Common.Security.CryptoFile.GenerateKey() -> string
+static Softprime.Framework.Common.Security.CryptoString.Decrypt(string phrase) -> string
+static Softprime.Framework.Common.Security.CryptoString.Encrypt(string phrase) -> string
+static Softprime.Framework.Common.Security.RandomPassword.Generate() -> string
+static Softprime.Framework.Common.Security.RandomPassword.Generate(int length) -> string
+static Softprime.Framework.Common.Security.RandomPassword.Generate(int minLength, int maxLength) -> string
+static Softprime.Framework.Common.Security.SimpleHash.ComputeHash(string plainText, Softprime.Framework.Common.Security.HashAlgorithmType hashAlgorithm, byte[] saltBytes) -> string
+static Softprime.Framework.Common.Security.SimpleHash.ComputeMd5HashFromFile(System.IO.Stream file) -> string
+static Softprime.Framework.Common.Security.SimpleHash.VerifyHash(string plainText, Softprime.Framework.Common.Security.HashAlgorithmType hashAlgorithm, string hashValue) -> bool
+static Softprime.Framework.Common.Security.SimpleHash.VerifyMd5HashFromFile(System.IO.Stream file, string hashKey) -> bool
+static Softprime.Framework.Common.Validations.ValidaCep(string cep) -> bool
+static Softprime.Framework.Common.Validations.ValidaCNPJ(string vrCNPJ) -> bool
+static Softprime.Framework.Common.Validations.ValidaCPF(string vrCPF) -> bool
+static Softprime.Framework.Common.Validations.ValidaEmail(string email) -> bool
+static Softprime.Framework.Common.Validations.ValidaInscricaoEstadual(string pUF, string pInscr) -> bool

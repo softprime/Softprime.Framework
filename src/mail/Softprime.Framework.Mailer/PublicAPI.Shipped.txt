@@ -1,0 +1,25 @@
+Softprime.Framework.Mailer.Helpers.Extensions
+Softprime.Framework.Mailer.ISoftprimeMailer
+Softprime.Framework.Mailer.ISoftprimeMailer.Send<T>(string templateKey, T model, string subject, string plainTextContent = null, System.Net.Mail.Attachment[] attachments = null) -> System.Threading.Tasks.Task<Softprime.Framework.Mailer.Models.MailerResponse>
+Softprime.Framework.Mailer.ISoftprimeMailerDispatcher
+Softprime.Framework.Mailer.ISoftprimeMailerDispatcher.Send(System.Net.Mail.MailAddress from, System.Net.Mail.MailAddress to, string subject, string htmlContent, string plainTextContent = null, System.Net.Mail.Attachment[] attachments = null) -> System.Threading.Tasks.Task<Softprime.Framework.Mailer.Models.MailerResponse>
+Softprime.Framework.Mailer.Models.MailerModelBase
+Softprime.Framework.Mailer.Models.MailerModelBase.MailerModelBase() -> void
+Softprime.Framework.Mailer.Models.MailerModelBase.To.get -> System.Net.Mail.MailAddress
+Softprime.Framework.Mailer.Models.MailerModelBase.To.set -> void
+Softprime.Framework.Mailer.Models.MailerResponse
+Softprime.Framework.Mailer.Models.MailerResponse.ErrorMessages.get -> System.Collections.Generic.IList<string>
+Softprime.Framework.Mailer.Models.MailerResponse.ErrorMessages.set -> void
+Softprime.Framework.Mailer.Models.MailerResponse.MailerResponse() -> void
+Softprime.Framework.Mailer.Models.MailerResponse.Sent.get -> bool
+Softprime.Framework.Mailer.Models.MailerResponse.Sent.set -> void
+Softprime.Framework.Mailer.Models.SoftprimeMailerSettings
+Softprime.Framework.Mailer.Models.SoftprimeMailerSettings.DefaultFromEmail.get -> string
+Softprime.Framework.Mailer.Models.SoftprimeMailerSettings.DefaultFromEmail.set -> void
+Softprime.Framework.Mailer.Models.SoftprimeMailerSettings.DefaultFromName.get -> string
+Softprime.Framework.Mailer.Models.SoftprimeMailerSettings.DefaultFromName.set -> void
+Softprime.Framework.Mailer.Models.SoftprimeMailerSettings.SoftprimeMailerSettings() -> void
+Softprime.Framework.Mailer.SoftprimeMailer
+Softprime.Framework.Mailer.SoftprimeMailer.SoftprimeMailer(Softprime.Framework.Mailer.Models.SoftprimeMailerSettings settings, Softprime.Framework.Mailer.ISoftprimeMailerDispatcher dispatcher, System.Type templateRootType) -> void
+static Softprime.Framework.Mailer.Helpers.Extensions.ReadFully(this System.IO.Stream stream) -> byte[]
+virtual Softprime.Framework.Mailer.SoftprimeMailer.Send<T>(string templateKey, T model, string subject, string plainTextContent = null, System.Net.Mail.Attachment[] attachments = null) -> System.Threading.Tasks.Task<Softprime.Framework.Mailer.Models.MailerResponse>

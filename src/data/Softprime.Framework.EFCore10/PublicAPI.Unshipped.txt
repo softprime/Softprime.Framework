@@ -1,0 +1,32 @@
+#nullable enable
+Softprime.Framework.EFCore.EFRepository<TEntity>
+Softprime.Framework.EFCore.EFRepository<TEntity>.All() -> System.Linq.IQueryable<TEntity!>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.Delete(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate) -> void
+Softprime.Framework.EFCore.EFRepository<TEntity>.Delete(TEntity! entity) -> void
+Softprime.Framework.EFCore.EFRepository<TEntity>.DeleteAsync(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate) -> System.Threading.Tasks.Task!
+Softprime.Framework.EFCore.EFRepository<TEntity>.DeleteAsync(TEntity! entity) -> System.Threading.Tasks.Task!
+Softprime.Framework.EFCore.EFRepository<TEntity>.Dispose() -> void
+Softprime.Framework.EFCore.EFRepository<TEntity>.EFRepository(Microsoft.EntityFrameworkCore.DbContext! context) -> void
+Softprime.Framework.EFCore.EFRepository<TEntity>.Find(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! filter, out int total, int index = 0, int size = 50) -> System.Linq.IQueryable<TEntity!>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.Find(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate) -> System.Linq.IQueryable<TEntity!>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.Get(object! key) -> TEntity?
+Softprime.Framework.EFCore.EFRepository<TEntity>.Get(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate) -> TEntity?
+Softprime.Framework.EFCore.EFRepository<TEntity>.GetAsync(object! key) -> System.Threading.Tasks.Task<TEntity?>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.GetAsync(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate) -> System.Threading.Tasks.Task<TEntity?>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.Load(object! key) -> TEntity?
+Softprime.Framework.EFCore.EFRepository<TEntity>.LoadAsync(object! key) -> System.Threading.Tasks.Task<TEntity?>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.Merge(TEntity! entity) -> TEntity!
+Softprime.Framework.EFCore.EFRepository<TEntity>.MergeAsync(TEntity! entity) -> System.Threading.Tasks.Task<TEntity!>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.Save(TEntity! entity) -> TEntity!
+Softprime.Framework.EFCore.EFRepository<TEntity>.SaveAsync(TEntity! entity) -> System.Threading.Tasks.Task<TEntity!>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.SaveOrUpdate(TEntity! entity) -> TEntity!
+Softprime.Framework.EFCore.EFRepository<TEntity>.SaveOrUpdateAsync(TEntity! entity) -> System.Threading.Tasks.Task<TEntity!>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.Update(TEntity! entity) -> void
+Softprime.Framework.EFCore.EFRepository<TEntity>.UpdateAsync(TEntity! entity) -> System.Threading.Tasks.Task!
+Softprime.Framework.EFCore.EFUnitOfWork<TContext>
+Softprime.Framework.EFCore.EFUnitOfWork<TContext>.Context.get -> TContext!
+Softprime.Framework.EFCore.EFUnitOfWork<TContext>.Dispose() -> void
+Softprime.Framework.EFCore.EFUnitOfWork<TContext>.EFUnitOfWork(TContext! context) -> void
+Softprime.Framework.EFCore.EFUnitOfWork<TContext>.Repository<TEntity>() -> Softprime.Framework.DAL.Repository.IRepository<TEntity!>!
+Softprime.Framework.EFCore.EFUnitOfWork<TContext>.SaveChanges() -> void
+Softprime.Framework.EFCore.EFUnitOfWork<TContext>.SaveChangesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!

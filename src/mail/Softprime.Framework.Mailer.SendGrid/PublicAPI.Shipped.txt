@@ -1,0 +1,9 @@
+Softprime.Framework.Mailer.SendGrid.SendGridDispatcher
+Softprime.Framework.Mailer.SendGrid.SendGridDispatcher.Send(System.Net.Mail.MailAddress from, System.Net.Mail.MailAddress to, string subject, string htmlContent, string plainTextContent = null, System.Net.Mail.Attachment[] attachments = null) -> System.Threading.Tasks.Task<Softprime.Framework.Mailer.Models.MailerResponse>
+Softprime.Framework.Mailer.SendGrid.SendGridDispatcher.SendGridDispatcher(Softprime.Framework.Mailer.SendGrid.SendGridSettings sendGridSettings) -> void
+Softprime.Framework.Mailer.SendGrid.SendGridSettings
+Softprime.Framework.Mailer.SendGrid.SendGridSettings.ApiKey.get -> string
+Softprime.Framework.Mailer.SendGrid.SendGridSettings.ApiKey.set -> void
+Softprime.Framework.Mailer.SendGrid.SendGridSettings.SendGridSettings() -> void
+Softprime.Framework.Mailer.SendGrid.SendGridSettings.StandBox.get -> bool
+Softprime.Framework.Mailer.SendGrid.SendGridSettings.StandBox.set -> void
