@@ -25,7 +25,7 @@ namespace Softprime.Framework.PackageSmoke
             const string sharedFramework = ".NETStandard,Version=v2.0";
             const string domainFramework = ".NETFramework,Version=v4.8";
 #else
-            const string sharedFramework = ".NETStandard,Version=v2.1";
+            const string sharedFramework = ".NETStandard,Version=v2.0";
             const string domainFramework = sharedFramework;
 #endif
             CheckAsset(typeof(Strings).Assembly, sharedFramework);
