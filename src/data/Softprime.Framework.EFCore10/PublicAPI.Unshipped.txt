@@ -1,14 +1,32 @@
 #nullable enable
+override Softprime.Framework.EFCore.DomainEntitySaveChangesInterceptor.SaveChangesCanceled(Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData! eventData) -> void
+override Softprime.Framework.EFCore.DomainEntitySaveChangesInterceptor.SaveChangesCanceledAsync(Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData! eventData, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+override Softprime.Framework.EFCore.DomainEntitySaveChangesInterceptor.SaveChangesFailed(Microsoft.EntityFrameworkCore.Diagnostics.DbContextErrorEventData! eventData) -> void
+override Softprime.Framework.EFCore.DomainEntitySaveChangesInterceptor.SaveChangesFailedAsync(Microsoft.EntityFrameworkCore.Diagnostics.DbContextErrorEventData! eventData, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+override Softprime.Framework.EFCore.DomainEntitySaveChangesInterceptor.SavedChanges(Microsoft.EntityFrameworkCore.Diagnostics.SaveChangesCompletedEventData! eventData, int result) -> int
+override Softprime.Framework.EFCore.DomainEntitySaveChangesInterceptor.SavedChangesAsync(Microsoft.EntityFrameworkCore.Diagnostics.SaveChangesCompletedEventData! eventData, int result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<int>
+override Softprime.Framework.EFCore.DomainEntitySaveChangesInterceptor.SavingChanges(Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData! eventData, Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int> result) -> Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int>
+override Softprime.Framework.EFCore.DomainEntitySaveChangesInterceptor.SavingChangesAsync(Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData! eventData, Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int> result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int>>
+Softprime.Framework.EFCore.BulkUpdateBuilder<TEntity>
+Softprime.Framework.EFCore.BulkUpdateBuilder<TEntity>.BulkUpdateBuilder() -> void
+Softprime.Framework.EFCore.BulkUpdateBuilder<TEntity>.SetProperty<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity, TProperty>!>! propertyExpression, System.Linq.Expressions.Expression<System.Func<TEntity, TProperty>!>! valueExpression) -> Softprime.Framework.EFCore.BulkUpdateBuilder<TEntity>!
+Softprime.Framework.EFCore.BulkUpdateBuilder<TEntity>.SetProperty<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity, TProperty>!>! propertyExpression, TProperty value) -> Softprime.Framework.EFCore.BulkUpdateBuilder<TEntity>!
+Softprime.Framework.EFCore.DomainEntitySaveChangesInterceptor
+Softprime.Framework.EFCore.DomainEntitySaveChangesInterceptor.DomainEntitySaveChangesInterceptor() -> void
 Softprime.Framework.EFCore.EFRepository<TEntity>
 Softprime.Framework.EFCore.EFRepository<TEntity>.All() -> System.Linq.IQueryable<TEntity!>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.AllNoTrackingWithIdentityResolution(bool splitQuery = false) -> System.Linq.IQueryable<TEntity!>!
 Softprime.Framework.EFCore.EFRepository<TEntity>.Delete(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate) -> void
 Softprime.Framework.EFCore.EFRepository<TEntity>.Delete(TEntity! entity) -> void
 Softprime.Framework.EFCore.EFRepository<TEntity>.DeleteAsync(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate) -> System.Threading.Tasks.Task!
 Softprime.Framework.EFCore.EFRepository<TEntity>.DeleteAsync(TEntity! entity) -> System.Threading.Tasks.Task!
+Softprime.Framework.EFCore.EFRepository<TEntity>.DeleteRangeAsync(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 Softprime.Framework.EFCore.EFRepository<TEntity>.Dispose() -> void
 Softprime.Framework.EFCore.EFRepository<TEntity>.EFRepository(Microsoft.EntityFrameworkCore.DbContext! context) -> void
 Softprime.Framework.EFCore.EFRepository<TEntity>.Find(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! filter, out int total, int index = 0, int size = 50) -> System.Linq.IQueryable<TEntity!>!
 Softprime.Framework.EFCore.EFRepository<TEntity>.Find(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate) -> System.Linq.IQueryable<TEntity!>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.FindAsync(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate, bool noTrackingWithIdentityResolution = false, bool splitQuery = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.List<TEntity!>!>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.FindPagedAsync(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>? filter = null, int index = 0, int size = 50, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Softprime.Framework.EFCore.PagedResult<TEntity!>!>!
 Softprime.Framework.EFCore.EFRepository<TEntity>.Get(object! key) -> TEntity?
 Softprime.Framework.EFCore.EFRepository<TEntity>.Get(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate) -> TEntity?
 Softprime.Framework.EFCore.EFRepository<TEntity>.GetAsync(object! key) -> System.Threading.Tasks.Task<TEntity?>!
@@ -17,16 +35,38 @@ Softprime.Framework.EFCore.EFRepository<TEntity>.Load(object! key) -> TEntity?
 Softprime.Framework.EFCore.EFRepository<TEntity>.LoadAsync(object! key) -> System.Threading.Tasks.Task<TEntity?>!
 Softprime.Framework.EFCore.EFRepository<TEntity>.Merge(TEntity! entity) -> TEntity!
 Softprime.Framework.EFCore.EFRepository<TEntity>.MergeAsync(TEntity! entity) -> System.Threading.Tasks.Task<TEntity!>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.Query(bool noTrackingWithIdentityResolution = false, bool splitQuery = false) -> System.Linq.IQueryable<TEntity!>!
 Softprime.Framework.EFCore.EFRepository<TEntity>.Save(TEntity! entity) -> TEntity!
 Softprime.Framework.EFCore.EFRepository<TEntity>.SaveAsync(TEntity! entity) -> System.Threading.Tasks.Task<TEntity!>!
 Softprime.Framework.EFCore.EFRepository<TEntity>.SaveOrUpdate(TEntity! entity) -> TEntity!
 Softprime.Framework.EFCore.EFRepository<TEntity>.SaveOrUpdateAsync(TEntity! entity) -> System.Threading.Tasks.Task<TEntity!>!
 Softprime.Framework.EFCore.EFRepository<TEntity>.Update(TEntity! entity) -> void
 Softprime.Framework.EFCore.EFRepository<TEntity>.UpdateAsync(TEntity! entity) -> System.Threading.Tasks.Task!
+Softprime.Framework.EFCore.EFRepository<TEntity>.UpdateRangeAsync(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate, System.Action<Softprime.Framework.EFCore.BulkUpdateBuilder<TEntity!>!>! setProperties) -> System.Threading.Tasks.Task<int>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.UpdateRangeAsync(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate, System.Action<Softprime.Framework.EFCore.BulkUpdateBuilder<TEntity!>!>! setProperties, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.UpdateRangeAsync<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate, System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! propertyExpression, System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! valueExpression) -> System.Threading.Tasks.Task<int>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.UpdateRangeAsync<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate, System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! propertyExpression, System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! valueExpression, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.UpdateRangeAsync<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate, System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! propertyExpression, TProperty value) -> System.Threading.Tasks.Task<int>!
+Softprime.Framework.EFCore.EFRepository<TEntity>.UpdateRangeAsync<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity!, bool>!>! predicate, System.Linq.Expressions.Expression<System.Func<TEntity!, TProperty>!>! propertyExpression, TProperty value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
 Softprime.Framework.EFCore.EFUnitOfWork<TContext>
+Softprime.Framework.EFCore.EFUnitOfWork<TContext>.BeginTransactionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction!>!
+Softprime.Framework.EFCore.EFUnitOfWork<TContext>.CommitTransactionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Softprime.Framework.EFCore.EFUnitOfWork<TContext>.Context.get -> TContext!
 Softprime.Framework.EFCore.EFUnitOfWork<TContext>.Dispose() -> void
 Softprime.Framework.EFCore.EFUnitOfWork<TContext>.EFUnitOfWork(TContext! context) -> void
 Softprime.Framework.EFCore.EFUnitOfWork<TContext>.Repository<TEntity>() -> Softprime.Framework.DAL.Repository.IRepository<TEntity!>!
+Softprime.Framework.EFCore.EFUnitOfWork<TContext>.RollbackTransactionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Softprime.Framework.EFCore.EFUnitOfWork<TContext>.SaveChanges() -> void
 Softprime.Framework.EFCore.EFUnitOfWork<TContext>.SaveChangesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Softprime.Framework.EFCore.PagedResult<T>
+Softprime.Framework.EFCore.PagedResult<T>.HasNextPage.get -> bool
+Softprime.Framework.EFCore.PagedResult<T>.HasPreviousPage.get -> bool
+Softprime.Framework.EFCore.PagedResult<T>.Items.get -> System.Collections.Generic.IReadOnlyList<T>!
+Softprime.Framework.EFCore.PagedResult<T>.PagedResult(System.Collections.Generic.IReadOnlyList<T>! items, int pageIndex, int pageSize, int totalCount) -> void
+Softprime.Framework.EFCore.PagedResult<T>.PageIndex.get -> int
+Softprime.Framework.EFCore.PagedResult<T>.PageSize.get -> int
+Softprime.Framework.EFCore.PagedResult<T>.TotalCount.get -> int
+Softprime.Framework.EFCore.PagedResult<T>.TotalPages.get -> int
+Softprime.Framework.EFCore.ServiceCollectionExtensions
+static Softprime.Framework.EFCore.ServiceCollectionExtensions.AddSoftprimeEFCore<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! optionsAction) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Softprime.Framework.EFCore.ServiceCollectionExtensions.AddSoftprimeEFCore<TContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! optionsAction, bool enableDomainLifecycleHooks) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
