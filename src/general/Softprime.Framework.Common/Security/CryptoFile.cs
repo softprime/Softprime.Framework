@@ -8,72 +8,88 @@ namespace Softprime.Framework.Common.Security
 {
     public class CryptoFile
     {
-        //  Call this function to remove the key from memory after use for security
-        [DllImport("KERNEL32.DLL", EntryPoint = "RtlZeroMemory")]
-        public static extern bool ZeroMemory(IntPtr destination, int length);
+        /// <summary>
+        /// Preenche uma região de memória não gerenciada com zeros.
+        /// </summary>
+        /// <param name="destination">Ponteiro para o início da região de memória.</param>
+        /// <param name="length">Quantidade de bytes a zerar.</param>
+        /// <returns><c>true</c> quando a operação é concluída com sucesso; caso contrário, <c>false</c>.</returns>
+        [Obsolete("Este método é mantido apenas para compatibilidade de API na linha 2.x; utilize buffers gerenciados e Array.Clear em código novo.")]
+        public static bool ZeroMemory(IntPtr destination, int length)
+        {
+            if (destination == IntPtr.Zero || length < 0)
+            {
+                return false;
+            }
+
+            if (length == 0)
+            {
+                return true;
+            }
+
+            const int chunkSize = 4096;
+            var zeros = new byte[Math.Min(length, chunkSize)];
+            int offset = 0;
+
+            while (offset < length)
+            {
+                int count = Math.Min(chunkSize, length - offset);
+                Marshal.Copy(zeros, 0, IntPtr.Add(destination, offset), count);
+                offset += count;
+            }
+
+            return true;
+        }
 
         // Function to Generate a 64 bits Key.
         public static string GenerateKey()
         {
-            // Create an instance of Symetric Algorithm. Key and IV is generated automatically.
-            var desCrypto = (DESCryptoServiceProvider)DES.Create();
-
-            // Use the Automatically generated key for Encryption. 
-            return Encoding.ASCII.GetString(desCrypto.Key);
+            using (var des = DES.Create())
+            {
+                return Encoding.ASCII.GetString(des.Key);
+            }
         }
 
         public static void EncryptFile(string sInputFilename,
             string sOutputFilename,
             string sKey)
         {
-            var fsInput = new FileStream(sInputFilename,
-                FileMode.Open,
-                FileAccess.Read);
+            using (var des = DES.Create())
+            {
+                byte[] keyBytes = Encoding.ASCII.GetBytes(sKey);
+                des.Key = keyBytes;
+                des.IV = keyBytes;
 
-            var fsEncrypted = new FileStream(sOutputFilename,
-                FileMode.Create,
-                FileAccess.Write);
-            var des = new DESCryptoServiceProvider
-                { Key = Encoding.ASCII.GetBytes(sKey), IV = Encoding.ASCII.GetBytes(sKey) };
-            var desencrypt = des.CreateEncryptor();
-            var cryptostream = new CryptoStream(fsEncrypted,
-                desencrypt,
-                CryptoStreamMode.Write);
-
-            var bytearrayinput = new byte[fsInput.Length];
-            fsInput.Read(bytearrayinput, 0, bytearrayinput.Length);
-            cryptostream.Write(bytearrayinput, 0, bytearrayinput.Length);
-            cryptostream.Close();
-            fsInput.Close();
-            fsEncrypted.Close();
+                using (var fsInput = new FileStream(sInputFilename, FileMode.Open, FileAccess.Read))
+                using (var fsEncrypted = new FileStream(sOutputFilename, FileMode.Create, FileAccess.Write))
+                using (var desencrypt = des.CreateEncryptor())
+                using (var cryptostream = new CryptoStream(fsEncrypted, desencrypt, CryptoStreamMode.Write))
+                {
+                    fsInput.CopyTo(cryptostream);
+                    cryptostream.FlushFinalBlock();
+                }
+            }
         }
 
         public static void DecryptFile(string sInputFilename,
             string sOutputFilename,
             string sKey)
         {
-            var des = new DESCryptoServiceProvider
-                { Key = Encoding.ASCII.GetBytes(sKey), IV = Encoding.ASCII.GetBytes(sKey) };
-            //A 64 bit key and IV is required for this provider.
-            //Set secret key For DES algorithm.
-            //Set initialization vector.
+            using (var des = DES.Create())
+            {
+                byte[] keyBytes = Encoding.ASCII.GetBytes(sKey);
+                des.Key = keyBytes;
+                des.IV = keyBytes;
 
-            //Create a file stream to read the encrypted file back.
-            var fsread = new FileStream(sInputFilename,
-                FileMode.Open,
-                FileAccess.Read);
-            //Create a DES decryptor from the DES instance.
-            var desdecrypt = des.CreateDecryptor();
-            //Create crypto stream set to read and do a 
-            //DES decryption transform on incoming bytes.
-            var cryptostreamDecr = new CryptoStream(fsread,
-                desdecrypt,
-                CryptoStreamMode.Read);
-            //Print the contents of the decrypted file.
-            var fsDecrypted = new StreamWriter(sOutputFilename);
-            fsDecrypted.Write(new StreamReader(cryptostreamDecr).ReadToEnd());
-            fsDecrypted.Flush();
-            fsDecrypted.Close();
+                using (var fsread = new FileStream(sInputFilename, FileMode.Open, FileAccess.Read))
+                using (var desdecrypt = des.CreateDecryptor())
+                using (var cryptostreamDecr = new CryptoStream(fsread, desdecrypt, CryptoStreamMode.Read))
+                using (var fsDecrypted = new FileStream(sOutputFilename, FileMode.Create, FileAccess.Write))
+                {
+                    cryptostreamDecr.CopyTo(fsDecrypted);
+                    fsDecrypted.Flush();
+                }
+            }
         }
     }
 }
