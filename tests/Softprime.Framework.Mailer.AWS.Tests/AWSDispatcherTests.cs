@@ -36,7 +36,7 @@ namespace Softprime.Framework.Mailer.AWS.Tests
             });
             using var stream = new MemoryStream(new byte[] { 1, 2, 3 });
             stream.Position = 1;
-            using var attachment = new Attachment(stream, "ignored.txt", "text/plain");
+            using var attachment = new System.Net.Mail.Attachment(stream, "ignored.txt", "text/plain");
 
             var response = await dispatcher.Send(from, to, "Synthetic mail", "<b>HTML</b>",
                 "Plain text", new[] { attachment });

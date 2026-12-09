@@ -1,3 +1,6 @@
+using FluentNHibernate.Cfg;
+using FluentNHibernate.Cfg.Db;
+using FluentNHibernate.Mapping;
 using NHibernate;
 using NHibernate.Cfg;
 using NHibernate.Connection;
@@ -11,6 +14,26 @@ namespace Softprime.Framework.NH.Tests
 {
     internal static class TestMappings
     {
+        public static ISessionFactory BuildFluentFactory(string schema, string table, RelationalDatabase database)
+        {
+            return Fluently.Configure()
+                .Database(database?.Provider == Provider.Oracle
+                    ? (IPersistenceConfigurer)OracleDataClientConfiguration.Oracle10
+                        .Dialect<Oracle12cDialect>()
+                        .Driver<OracleManagedDataClientDriver>()
+                        .ConnectionString(database.ConnectionString)
+                    : MsSqlConfiguration.MsSql2012
+                        .ConnectionString(database.ConnectionString))
+                .ExposeConfiguration(cfg =>
+                {
+                    cfg.SetProperty("hbm2ddl.keywords", "none");
+                    var model = new FluentNHibernate.PersistenceModel();
+                    model.Add(new TestItemMap(schema, table));
+                    model.Configure(cfg);
+                })
+                .BuildSessionFactory();
+        }
+
         public static ISessionFactory BuildFactory(string schema, string table, RelationalDatabase database = null)
         {
             var configuration = new Configuration();
@@ -74,5 +97,20 @@ namespace Softprime.Framework.NH.Tests
         public override void AfterSave() => HookCalls++;
         public override void BeforeDelete() => HookCalls++;
         public override void AfterDelete() => HookCalls++;
+    }
+
+    internal sealed class TestItemMap : ClassMap<TestItem>
+    {
+        public TestItemMap()
+        {
+        }
+
+        public TestItemMap(string schema, string table)
+        {
+            Schema(schema);
+            Table(table);
+            Id(row => row.Id).Column("ID").GeneratedBy.Assigned();
+            Map(row => row.Label).Column("LABEL").Length(100).Not.Nullable();
+        }
     }
 }

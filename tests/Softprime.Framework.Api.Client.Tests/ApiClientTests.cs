@@ -65,7 +65,7 @@ namespace Softprime.Framework.Api.Client.Tests
             var items = await (Task<IEnumerable<ClientItem>>)get.Invoke(client, null);
 
             var serializationAssembly = context.Assemblies.Single(assembly => assembly.GetName().Name == "Newtonsoft.Json");
-            FileVersionInfo.GetVersionInfo(serializationAssembly.Location).ProductVersion.Should().StartWith("12.0.3");
+            FileVersionInfo.GetVersionInfo(serializationAssembly.Location).ProductVersion.Should().StartWith("13.0.3");
             var item = items.Should().ContainSingle().Which;
             item.Id.Should().Be(17);
             item.Name.Should().Be("ação");
