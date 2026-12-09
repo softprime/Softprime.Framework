@@ -1,0 +1,37 @@
+*REMOVED*static extern Softprime.Framework.Common.Security.CryptoFile.ZeroMemory(System.IntPtr destination, int length) -> bool
+const Softprime.Framework.Common.Security.AesCryptoString.EnvelopePrefix = "$sp$aes256$v1$" -> string
+const Softprime.Framework.Common.Security.Pbkdf2PasswordHasher.DefaultIterations = 100000 -> int
+const Softprime.Framework.Common.Security.Pbkdf2PasswordHasher.EnvelopePrefix = "$sp$pbkdf2-sha256$v1$" -> string
+const Softprime.Framework.Common.Security.Pbkdf2PasswordHasher.SaltSizeBytes = 16 -> int
+const Softprime.Framework.Common.Security.Pbkdf2PasswordHasher.SubkeySizeBytes = 32 -> int
+Softprime.Framework.Common.Security.AesCryptoFile
+Softprime.Framework.Common.Security.AesCryptoString
+Softprime.Framework.Common.Security.IPasswordHasher
+Softprime.Framework.Common.Security.IPasswordHasher.HashPassword(string password) -> string
+Softprime.Framework.Common.Security.IPasswordHasher.VerifyHashedPassword(string hashedPassword, string providedPassword) -> Softprime.Framework.Common.Security.PasswordVerificationResult
+Softprime.Framework.Common.Security.PasswordVerificationResult
+Softprime.Framework.Common.Security.PasswordVerificationResult.Failed = 0 -> Softprime.Framework.Common.Security.PasswordVerificationResult
+Softprime.Framework.Common.Security.PasswordVerificationResult.Success = 1 -> Softprime.Framework.Common.Security.PasswordVerificationResult
+Softprime.Framework.Common.Security.PasswordVerificationResult.SuccessRehashNeeded = 2 -> Softprime.Framework.Common.Security.PasswordVerificationResult
+Softprime.Framework.Common.Security.Pbkdf2PasswordHasher
+Softprime.Framework.Common.Security.Pbkdf2PasswordHasher.HashPassword(string password) -> string
+Softprime.Framework.Common.Security.Pbkdf2PasswordHasher.Iterations.get -> int
+Softprime.Framework.Common.Security.Pbkdf2PasswordHasher.LegacyAlgorithms.get -> System.Collections.Generic.IReadOnlyList<Softprime.Framework.Common.Security.HashAlgorithmType>
+Softprime.Framework.Common.Security.Pbkdf2PasswordHasher.Pbkdf2PasswordHasher() -> void
+Softprime.Framework.Common.Security.Pbkdf2PasswordHasher.Pbkdf2PasswordHasher(int iterations, params Softprime.Framework.Common.Security.HashAlgorithmType[] legacyAlgorithms) -> void
+Softprime.Framework.Common.Security.Pbkdf2PasswordHasher.Pbkdf2PasswordHasher(params Softprime.Framework.Common.Security.HashAlgorithmType[] legacyAlgorithms) -> void
+Softprime.Framework.Common.Security.Pbkdf2PasswordHasher.VerifyHashedPassword(string hashedPassword, string providedPassword) -> Softprime.Framework.Common.Security.PasswordVerificationResult
+static Softprime.Framework.Common.Security.AesCryptoFile.DecryptFile(string inputFilename, string outputFilename, byte[] key) -> void
+static Softprime.Framework.Common.Security.AesCryptoFile.DecryptFile(string inputFilename, string outputFilename, string key) -> void
+static Softprime.Framework.Common.Security.AesCryptoFile.EncryptFile(string inputFilename, string outputFilename, byte[] key) -> void
+static Softprime.Framework.Common.Security.AesCryptoFile.EncryptFile(string inputFilename, string outputFilename, string key) -> void
+static Softprime.Framework.Common.Security.AesCryptoFile.GenerateKey() -> byte[]
+static Softprime.Framework.Common.Security.AesCryptoString.Decrypt(string payload, byte[] key) -> string
+static Softprime.Framework.Common.Security.AesCryptoString.Decrypt(string payload, string key) -> string
+static Softprime.Framework.Common.Security.AesCryptoString.DecryptOrLegacy(string payload, byte[] key) -> string
+static Softprime.Framework.Common.Security.AesCryptoString.DecryptOrLegacy(string payload, string key) -> string
+static Softprime.Framework.Common.Security.AesCryptoString.Encrypt(string plainText, byte[] key) -> string
+static Softprime.Framework.Common.Security.AesCryptoString.Encrypt(string plainText, string key) -> string
+static Softprime.Framework.Common.Security.AesCryptoString.GenerateKey() -> byte[]
+static Softprime.Framework.Common.Security.AesCryptoString.IsModernPayload(string payload) -> bool
+static Softprime.Framework.Common.Security.CryptoFile.ZeroMemory(System.IntPtr destination, int length) -> bool
