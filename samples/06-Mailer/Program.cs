@@ -39,7 +39,8 @@ namespace Softprime.Samples.Mailer
                 };
 
                 var dispatcher = new FakeMailerDispatcher();
-                ISoftprimeMailer mailer = new SampleMailer(settings, dispatcher);
+                ITemplateRenderer renderer = new RazorLightTemplateRenderer(typeof(TemplateMarker));
+                ISoftprimeMailer mailer = new SoftprimeMailer(settings, dispatcher, renderer);
 
                 await RunWelcomeEmailScenarioAsync(mailer, dispatcher, isSmokeTest);
                 await RunOrderSummaryWithAttachmentScenarioAsync(mailer, dispatcher, isSmokeTest);
