@@ -6,6 +6,6 @@
     /// <typeparam name="TTenant">The type of tenant being requested.</typeparam>
     public interface ITenant<TTenant> where TTenant : IAppTenant
     {
-		TTenant Value { get; }
-	}
+        TTenant? Value { get; }
+    }
 }
