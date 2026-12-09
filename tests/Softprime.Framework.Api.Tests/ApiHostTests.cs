@@ -1,4 +1,3 @@
-#if NET10_0
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -70,4 +69,3 @@ namespace Softprime.Framework.Api.Tests
     {
     }
 }
-#endif

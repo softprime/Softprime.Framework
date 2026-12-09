@@ -7,15 +7,18 @@ namespace Softprime.Framework.Multitenancy.Internal
 {
     public class PrimaryHostnameRedirectMiddleware<TTenant> where TTenant : IAppTenant
     {
-        private readonly Func<TTenant, string> _primaryHostnameAccessor;
+        private readonly Func<TTenant, string?> _primaryHostnameAccessor;
         private readonly bool _permanentRedirect;
         private readonly RequestDelegate _next;
 
         public PrimaryHostnameRedirectMiddleware(
             RequestDelegate next,
-            Func<TTenant, string> primaryHostnameAccessor,
+            Func<TTenant, string?> primaryHostnameAccessor,
             bool permanentRedirect)
         {
+            ArgumentNullException.ThrowIfNull(next);
+            ArgumentNullException.ThrowIfNull(primaryHostnameAccessor);
+
             _next = next;
             _primaryHostnameAccessor = primaryHostnameAccessor;
             _permanentRedirect = permanentRedirect;
@@ -23,15 +26,17 @@ namespace Softprime.Framework.Multitenancy.Internal
 
         public async Task Invoke(HttpContext context)
         {
+            ArgumentNullException.ThrowIfNull(context);
+
             var tenantContext = context.GetTenantContext();
 
-            if (tenantContext != null)
+            if (tenantContext?.Tenant is TTenant tenant)
             {
-                var primaryHostname = _primaryHostnameAccessor((TTenant)tenantContext.Tenant);
+                var primaryHostname = _primaryHostnameAccessor(tenant);
 
                 if (!string.IsNullOrWhiteSpace(primaryHostname))
                 {
-                    if (!context.Request.Host.Value.Equals(primaryHostname, StringComparison.OrdinalIgnoreCase))
+                    if (!string.Equals(context.Request.Host.Value, primaryHostname, StringComparison.OrdinalIgnoreCase))
                     {
                         Redirect(context, primaryHostname);
                         return;
@@ -42,13 +47,13 @@ namespace Softprime.Framework.Multitenancy.Internal
             // otherwise continue processing
             await _next(context);
         }
+
         private void Redirect(HttpContext context, string primaryHostname)
         {
             var builder = new UriBuilder(context.Request.GetEncodedUrl());
             builder.Host = primaryHostname;
 
-            context.Response.Redirect(builder.Uri.AbsoluteUri);
-            context.Response.StatusCode = _permanentRedirect ? StatusCodes.Status301MovedPermanently : StatusCodes.Status302Found;
+            context.Response.Redirect(builder.Uri.AbsoluteUri, _permanentRedirect);
         }
     }
 }

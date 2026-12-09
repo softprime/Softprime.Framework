@@ -3,12 +3,14 @@ using System.Collections.Generic;
 
 namespace Softprime.Framework.Multitenancy
 {
-	public class TenantContext : IDisposable
+    public class TenantContext : IDisposable
     {
         private bool _disposed;
 
         public TenantContext(IAppTenant tenant)
         {
+            ArgumentNullException.ThrowIfNull(tenant);
+
             Tenant = tenant;
             Properties = new Dictionary<string, object>();
         }
@@ -37,13 +39,13 @@ namespace Softprime.Framework.Multitenancy
                     TryDisposeProperty(prop.Value as IDisposable);
                 }
 
-				TryDisposeProperty(Tenant as IDisposable);
-			}
+                TryDisposeProperty(Tenant as IDisposable);
+            }
 
             _disposed = true;
         }
 
-        private void TryDisposeProperty(IDisposable obj)
+        private void TryDisposeProperty(IDisposable? obj)
         {
             if (obj == null)
             {

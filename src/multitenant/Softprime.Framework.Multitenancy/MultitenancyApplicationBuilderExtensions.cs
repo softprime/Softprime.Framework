@@ -1,4 +1,5 @@
-﻿using Softprime.Framework.Multitenancy.Internal;
+﻿using System;
+using Softprime.Framework.Multitenancy.Internal;
 using Microsoft.AspNetCore.Builder;
 
 namespace Softprime.Framework.Multitenancy
@@ -7,6 +8,8 @@ namespace Softprime.Framework.Multitenancy
     {
         public static IApplicationBuilder UseMultitenancy(this IApplicationBuilder app)
         {
+            ArgumentNullException.ThrowIfNull(app);
+
             return app.UseMiddleware<TenantResolutionMiddleware>();
         }
     }
