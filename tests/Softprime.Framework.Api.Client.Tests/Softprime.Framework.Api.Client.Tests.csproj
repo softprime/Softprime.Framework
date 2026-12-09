@@ -18,5 +18,10 @@
         <Compile Include="../Api/LoopbackHost.cs" Link="LoopbackHost.cs" Condition="'$(TargetFramework)' == 'net10.0'" />
     </ItemGroup>
 
-    <Import Project="../Api/LegacyNewtonsoft.props" />
+    <ItemGroup>
+        <PackageDownload Include="Newtonsoft.Json" Version="[13.0.3]" />
+        <None Include="$(NuGetPackageRoot)newtonsoft.json/13.0.3/lib/netstandard2.0/Newtonsoft.Json.dll"
+              Link="legacy/Newtonsoft.Json.dll" CopyToOutputDirectory="PreserveNewest" />
+        <Compile Include="../Api/LegacyNewtonsoftLoadContext.cs" Link="LegacyNewtonsoftLoadContext.cs" />
+    </ItemGroup>
 </Project>

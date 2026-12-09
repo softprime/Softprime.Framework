@@ -32,7 +32,7 @@ namespace Softprime.Framework.Mailer.AWS
             string subject, 
             string htmlContent, 
             string plainTextContent = null,
-            Attachment[] attachments = null)
+            System.Net.Mail.Attachment[] attachments = null)
         {
             try
             {
