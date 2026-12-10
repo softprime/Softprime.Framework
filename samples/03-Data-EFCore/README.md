@@ -1,6 +1,6 @@
 # Sample 03-Data-EFCore — Repository, Unit of Work, Paginação e Transações (SQLite Local)
 
-> Exemplo didático executável demonstrando o consumo do padrão Repository e Unit of Work do framework (`Softprime.Framework.DAL` + `Softprime.Framework.EFCore5`) sobre um banco **SQLite local efêmero** utilizando exclusivamente **APIs públicas**.
+> Exemplo didático executável demonstrando o consumo do padrão Repository e Unit of Work do framework (`Softprime.Framework.DAL` + `Softprime.Framework.EFCore10`) sobre um banco **SQLite local efêmero** utilizando exclusivamente **APIs públicas**.
 
 ---
 
@@ -14,13 +14,13 @@ Este sample ensina de forma prática como estruturar a persistência de dados ut
 - **Controle Transacional Explícito (Commit e Rollback):** Uso de `BeginTransactionAsync()`, `CommitAsync()` e `RollbackAsync()` garantindo atomicidade e reversão automática em cenários de falha.
 - **Execução Autônoma e Descartável:** Utilização de banco SQLite criado dinamicamente no diretório temporário do sistema (`%TEMP%`) e descartado ao término da execução.
 
-> **Nota de Compatibilidade Legada:** Enquanto a biblioteca moderna `Softprime.Framework.EFCore10` (Issue #5) ainda não é criada na Fase 2, este sample referencia `Softprime.Framework.EFCore5` (EF Core 5.0) e utiliza o target `net6.0` (com `Microsoft.EntityFrameworkCore.Sqlite 5.0.17`), visto que o EF Core 5 apresenta incompatibilidade de runtime em `.NET 7/8/10` na reflexão de métodos `System.Linq.Queryable`. Futuramente, será migrado para `net10.0;net8.0` sobre o `EFCore10`.
+> **Alvo e Pacotes:** O sample executa em `net10.0;net8.0` sobre `Softprime.Framework.EFCore10` e `Microsoft.EntityFrameworkCore.Sqlite` (`10.0.15` no `net10.0` e `8.0.34` no `net8.0`, sendo `net8.0` mantido como compatibilidade de transição).
 
 ---
 
 ## 2. Pré-requisitos
 
-- [.NET SDK 6.0](https://dotnet.microsoft.com/) instalado (ou runtime .NET 6.0 para execução).
+- [.NET SDK 10.0](https://dotnet.microsoft.com/) (ou runtime .NET 8.0 / 10.0 para execução dos respectivos alvos).
 - **Autonomia Total:** Nenhuma instância de SQL Server, Oracle, Docker ou credencial externa é necessária. O banco SQLite local é criado e removido automaticamente em `%TEMP%`.
 
 ---
@@ -29,12 +29,14 @@ Este sample ensina de forma prática como estruturar a persistência de dados ut
 
 ### No Windows (PowerShell):
 ```powershell
-dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj
+dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj --framework net10.0
+# ou em net8.0:
+dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj --framework net8.0
 ```
 
 ### No Linux / macOS (Bash):
 ```bash
-dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj
+dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj --framework net10.0
 ```
 
 ---
@@ -62,7 +64,6 @@ Ao executar o comando de demonstração, você verá a seguinte saída no termin
 ================================================================================
 
 [INFO] Banco SQLite efemero criado em: C:\Users\ViniciusAraujo\AppData\Local\Temp\softprime_sample_03_22a063aac6dc454093ac8d007a3cedac.db
-[NOTA] Usando provisoriamente Softprime.Framework.EFCore5 ate entrega do EFCore10 (#5).
 
 --- 1. Create: Insercao via IRepository<Produto> e IUnitOfWork ---
 Antes de salvar: 'Notebook Corporativo 14"' -> IsTransient() = True
@@ -99,12 +100,12 @@ Para execução em esteiras de integração contínua (CI) ou verificação auto
 
 ### No Windows (PowerShell):
 ```powershell
-dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj -- --smoke-test
+dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj --framework net10.0 -- --smoke-test
 ```
 
 ### No Linux / macOS (Bash):
 ```bash
-dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj -- --smoke-test
+dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj --framework net10.0 -- --smoke-test
 ```
 
 **Saída esperada:**
@@ -118,11 +119,8 @@ dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj 
 
 | Sintoma / Erro | Causa Provável | Solução Imediata |
 |---|---|---|
-| `The framework 'Microsoft.NETCore.App', version '6.0.0' was not found` | .NET 6.0 SDK/Runtime não está instalado localmente. | Instale o .NET 6.0 SDK (`winget install Microsoft.DotNet.SDK.6`) enquanto este sample utiliza o `EFCore5` legado. |
-| `TypeInitializationException` em `QueryableMethods` | Execução forçada em `.NET 8/10` ou versão `5.0.2` do pacote SQLite. | Utilize o target `net6.0` com `Microsoft.EntityFrameworkCore.Sqlite 5.0.17`, já configurados no `.csproj`. |
+| `The framework 'Microsoft.NETCore.App', version '8.0.0'` ou `'10.0.0' was not found` | O runtime do alvo escolhido não está instalado localmente. | Instale os runtimes .NET 8.0 / 10.0 ou selecione `--framework net10.0` conforme o runtime disponível. |
 | `ArgumentException` em `repo.Get(id)` | Passagem de chave `int` para entidade `Entity` (cujo `Id` é `long?`). | Sempre passe chaves do tipo `long` (ex.: `1L` ou `produto.Id.Value`) ao consultar entidades herdadas de `Entity`. |
 | O projeto gerou `.nupkg` indesejado | O arquivo `samples/Directory.Build.props` foi removido ou ignorado. | Restaure o arquivo `samples/Directory.Build.props` com `<IsPackable>false</IsPackable>`. |
 
-Compilar exige SDK 10.0.401 (latestPatch); instalar os runtimes executados. Nos projetos multi-target selecione `--framework net10.0` ou `--framework net8.0`. CI e consumo de pacotes dependem do PR #42; execução local não comprova CI verde.
-
-Exceção temporária: net6.0/EFCore5 exige runtime .NET 6 fora de suporte. O exemplo caracteriza APIs existentes; migrar após implementação e validação da persistência moderna, sem alterar produção para viabilizar este sample.
+Compilar exige SDK 10.0.401 (latestPatch); nos projetos multi-target selecione `--framework net10.0` ou `--framework net8.0`.
