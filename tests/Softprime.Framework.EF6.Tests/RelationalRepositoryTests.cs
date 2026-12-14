@@ -38,6 +38,12 @@ namespace Softprime.Framework.EF6.Tests
         [DatabaseFact(Provider.Oracle)]
         public void Oracle_Transactions_DistinguishCommitFromRollback() => Transactions(Provider.Oracle);
 
+        [DatabaseFact(Provider.SqlServer)]
+        public void SqlServer_OrderedQueriesAndFiltering_ExecuteEndToEnd() => OrderedQueriesAndFiltering(Provider.SqlServer);
+
+        [DatabaseFact(Provider.Oracle)]
+        public void Oracle_OrderedQueriesAndFiltering_ExecuteEndToEnd() => OrderedQueriesAndFiltering(Provider.Oracle);
+
         private void Crud(Provider provider)
         {
             using (var database = OpenDatabase(provider))
@@ -143,6 +149,39 @@ namespace Softprime.Framework.EF6.Tests
                 {
                     reader.Repository<TestItem>().Get(1).Label.Should().Be("committed");
                     reader.Repository<TestItem>().Get(2).Should().BeNull();
+                }
+            }
+        }
+
+        private void OrderedQueriesAndFiltering(Provider provider)
+        {
+            using (var database = OpenDatabase(provider))
+            {
+                using (var unit = TestUnitOfWork.Open(database))
+                {
+                    var repository = unit.Repository<TestItem>();
+                    repository.Save(new TestItem(10, "beta"));
+                    repository.Save(new TestItem(20, "alpha"));
+                    repository.Save(new TestItem(30, "alpha"));
+                    unit.SaveChanges();
+                }
+
+                using (var reader = TestUnitOfWork.Open(database))
+                {
+                    var repository = reader.Repository<TestItem>();
+                    var ordered = repository.Find(row => row.Label == "alpha")
+                        .OrderBy(row => row.Id)
+                        .Select(row => row.Id)
+                        .ToList();
+                    var page = repository.All()
+                        .OrderByDescending(row => row.Id)
+                        .Skip(1)
+                        .Take(2)
+                        .Select(row => row.Id)
+                        .ToList();
+
+                    ordered.Should().Equal(20, 30);
+                    page.Should().Equal(20, 10);
                 }
             }
         }

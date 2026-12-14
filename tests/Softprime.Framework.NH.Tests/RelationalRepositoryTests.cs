@@ -43,6 +43,12 @@ namespace Softprime.Framework.NH.Tests
         [DatabaseFact(Provider.Oracle)]
         public void Oracle_Transactions_DistinguishCommitFromRollback() => Transactions(Provider.Oracle);
 
+        [DatabaseFact(Provider.SqlServer)]
+        public void SqlServer_FluentNHibernate_MapsAndQueriesParameterizedFilters() => FluentMappingsAndQueries(Provider.SqlServer);
+
+        [DatabaseFact(Provider.Oracle)]
+        public void Oracle_FluentNHibernate_MapsAndQueriesParameterizedFilters() => FluentMappingsAndQueries(Provider.Oracle);
+
         private async Task Crud(Provider provider)
         {
             using (var database = OpenDatabase(provider))
@@ -209,6 +215,34 @@ namespace Softprime.Framework.NH.Tests
         private static ISessionFactory BuildFactory(RelationalDatabase database)
         {
             return TestMappings.BuildFactory(database.Schema, database.Table, database);
+        }
+
+        private void FluentMappingsAndQueries(Provider provider)
+        {
+            using (var database = OpenDatabase(provider))
+            using (var factory = TestMappings.BuildFluentFactory(database.Schema, database.Table, database))
+            {
+                const string specialLabel = "a' OR '1'='1";
+
+                using (var session = factory.OpenSession())
+                using (var repository = new NHRepository<TestItem>(session))
+                using (var transaction = session.BeginTransaction())
+                {
+                    repository.Save(new TestItem(10, specialLabel));
+                    repository.Save(new TestItem(11, "regular"));
+                    transaction.Commit();
+                }
+
+                using (var session = factory.OpenSession())
+                using (var repository = new NHRepository<TestItem>(session))
+                {
+                    var matched = repository.Find(row => row.Label == specialLabel).ToList();
+                    var ordered = repository.All().OrderByDescending(row => row.Id).Select(row => row.Id).ToList();
+
+                    matched.Should().ContainSingle().Which.Id.Should().Be(10);
+                    ordered.Should().Equal(11, 10);
+                }
+            }
         }
     }
 }
