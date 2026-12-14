@@ -5,6 +5,6 @@ namespace Softprime.Framework.Multitenancy
 {
     public interface ITenantResolver
     {
-        Task<TenantContext> ResolveAsync(HttpContext context);
+        Task<TenantContext?> ResolveAsync(HttpContext context);
     }
 }

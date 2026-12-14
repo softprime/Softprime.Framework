@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 
 namespace Softprime.Framework.Multitenancy.Internal
@@ -14,6 +15,9 @@ namespace Softprime.Framework.Multitenancy.Internal
             string redirectLocation,
             bool permanentRedirect)
         {
+            ArgumentNullException.ThrowIfNull(next);
+            ArgumentNullException.ThrowIfNull(redirectLocation);
+
             _next = next;
             _redirectLocation = redirectLocation;
             _permanentRedirect = permanentRedirect;
@@ -21,6 +25,8 @@ namespace Softprime.Framework.Multitenancy.Internal
 
         public async Task Invoke(HttpContext context)
         {
+            ArgumentNullException.ThrowIfNull(context);
+
             var tenantContext = context.GetTenantContext();
 
             if (tenantContext == null)
@@ -34,8 +40,7 @@ namespace Softprime.Framework.Multitenancy.Internal
 
         private void Redirect(HttpContext context, string redirectLocation)
         {
-            context.Response.Redirect(redirectLocation);
-            context.Response.StatusCode = _permanentRedirect ? StatusCodes.Status301MovedPermanently : StatusCodes.Status302Found;
+            context.Response.Redirect(redirectLocation, _permanentRedirect);
         }
     }
 }

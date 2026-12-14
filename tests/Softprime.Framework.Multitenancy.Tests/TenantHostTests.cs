@@ -114,6 +114,42 @@ namespace Softprime.Framework.Multitenancy.Tests
             tenantWithoutPrimary.Headers.Location.Should().BeNull();
         }
 
+        [Fact]
+        public async Task AddMultitenancy_GenericTenantOverload_ResolvesTypedTenantAndEndpointRouting()
+        {
+            await using var host = await TenantHost.StartWithEndpointRoutingAsync();
+
+            using var alpha = await host.RequestAsync("/typed-orders", header: "alpha");
+            using var beta = await host.RequestAsync("/typed-orders?tenant=beta");
+
+            alpha.StatusCode.Should().Be(HttpStatusCode.OK);
+            beta.StatusCode.Should().Be(HttpStatusCode.OK);
+            ResponseHeader(alpha, "X-Tenant-Branch").Should().Be("alpha");
+            ResponseHeader(beta, "X-Tenant-Branch").Should().Be("beta");
+            (await alpha.Content.ReadAsStringAsync()).Should().Be("alpha|alpha|alpha|alpha");
+            (await beta.Content.ReadAsStringAsync()).Should().Be("beta|beta|beta|beta");
+        }
+
+        [Fact]
+        public async Task UsePerTenant_WithBranchEndpointRouting_IsolatesBranchRoutesAndPreservesRootEndpoints()
+        {
+            await using var host = await TenantHost.StartWithBranchRoutingAsync();
+
+            using var branchAlpha = await host.RequestAsync("/branch-info", header: "alpha", host: "primary.example.test");
+            using var rootAlpha = await host.RequestAsync("/root-info", header: "alpha", host: "primary.example.test");
+            using var redirectUnresolved = await host.RequestAsync("/branch-info");
+            using var redirectPrimary = await host.RequestAsync("/branch-info?x=1", host: "alpha.example.test:5123");
+
+            branchAlpha.StatusCode.Should().Be(HttpStatusCode.OK);
+            (await branchAlpha.Content.ReadAsStringAsync()).Should().Be("branch:alpha");
+            rootAlpha.StatusCode.Should().Be(HttpStatusCode.OK);
+            (await rootAlpha.Content.ReadAsStringAsync()).Should().Be("root:alpha");
+            redirectUnresolved.StatusCode.Should().Be(HttpStatusCode.Found);
+            redirectUnresolved.Headers.Location.OriginalString.Should().Be("/select-tenant");
+            redirectPrimary.StatusCode.Should().Be(HttpStatusCode.MovedPermanently);
+            redirectPrimary.Headers.Location.AbsoluteUri.Should().Be("http://primary.example.test:5123/branch-info?x=1");
+        }
+
         private static string ResponseHeader(HttpResponseMessage response, string name) =>
             response.Headers.GetValues(name).Single();
 
@@ -171,6 +207,95 @@ namespace Softprime.Framework.Multitenancy.Tests
                     context.Response.Headers["X-Scoped-Tenant"] = scopedTenant.Value.TenantKey;
                     return context.Response.WriteAsync(context.GetTenantContext().Id);
                 });
+
+                try
+                {
+                    await app.StartAsync();
+                    var server = app.Services.GetRequiredService<IServer>();
+                    var address = server.Features.Get<IServerAddressesFeature>().Addresses.Single();
+                    return new TenantHost(app, new Uri(address), builds);
+                }
+                catch
+                {
+                    await app.DisposeAsync();
+                    throw;
+                }
+            }
+
+            public static async Task<TenantHost> StartWithEndpointRoutingAsync()
+            {
+                var builder = WebApplication.CreateSlimBuilder();
+                builder.Logging.ClearProviders();
+                builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, 0));
+                builder.Services.AddRouting();
+                builder.Services.AddSingleton(ConfiguredTenantResolver.CreateOptions());
+                builder.Services.AddMultitenancy<TestTenant, ConfiguredTenantResolver>();
+                var app = builder.Build();
+                var builds = new ConcurrentDictionary<string, int>();
+
+                app.UseRouting();
+                app.UseMultitenancy();
+                app.UsePerTenant<TestTenant>((tenant, branch) =>
+                {
+                    builds.AddOrUpdate(tenant.Tenant.TenantKey, 1, (_, count) => count + 1);
+                    branch.Use(next => context =>
+                    {
+                        context.Response.Headers["X-Tenant-Branch"] = tenant.Tenant.TenantKey;
+                        return next(context);
+                    });
+                });
+
+                app.MapGet("/typed-orders", (
+                    TestTenant tenant,
+                    ITenant<TestTenant> wrappedTenant,
+                    IAppTenant appTenant,
+                    ITenant<IAppTenant> wrappedAppTenant) =>
+                {
+                    return Results.Text(
+                        $"{tenant.TenantKey}|{wrappedTenant.Value?.TenantKey}|{appTenant.TenantKey}|{wrappedAppTenant.Value?.TenantKey}");
+                });
+
+                try
+                {
+                    await app.StartAsync();
+                    var server = app.Services.GetRequiredService<IServer>();
+                    var address = server.Features.Get<IServerAddressesFeature>().Addresses.Single();
+                    return new TenantHost(app, new Uri(address), builds);
+                }
+                catch
+                {
+                    await app.DisposeAsync();
+                    throw;
+                }
+            }
+
+            public static async Task<TenantHost> StartWithBranchRoutingAsync()
+            {
+                var builder = WebApplication.CreateSlimBuilder();
+                builder.Logging.ClearProviders();
+                builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, 0));
+                builder.Services.AddRouting();
+                builder.Services.AddSingleton(ConfiguredTenantResolver.CreateOptions());
+                builder.Services.AddMultitenancy<TestTenant, ConfiguredTenantResolver>();
+                var app = builder.Build();
+                var builds = new ConcurrentDictionary<string, int>();
+
+                app.UseMultitenancy();
+                app.UseMiddleware<TenantUnresolvedRedirectMiddleware<TestTenant>>("/select-tenant", false);
+                Func<TestTenant, string> hostname = tenant => tenant.PrimaryHostname;
+                app.UseMiddleware<PrimaryHostnameRedirectMiddleware<TestTenant>>(hostname, true);
+
+                app.UsePerTenant<TestTenant>((tenant, branch) =>
+                {
+                    builds.AddOrUpdate(tenant.Tenant.TenantKey, 1, (_, count) => count + 1);
+                    branch.UseRouting();
+                    branch.UseEndpoints(endpoints =>
+                    {
+                        endpoints.MapGet("/branch-info", () => $"branch:{tenant.Tenant.TenantKey}");
+                    });
+                });
+
+                app.MapGet("/root-info", (ITenant<TestTenant> current) => $"root:{current.Value?.TenantKey}");
 
                 try
                 {

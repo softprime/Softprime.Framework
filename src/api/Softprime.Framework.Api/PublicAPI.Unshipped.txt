@@ -1,0 +1,11 @@
+#nullable enable
+override Softprime.Framework.Api.ApiKeyAuthorizeFilter.OnActionExecuting(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext! context) -> void
+Softprime.Framework.Api.ApiKeyAuthorizeFilter
+Softprime.Framework.Api.ApiKeyAuthorizeFilter.ApiKeyAuthorizeFilter(string! nameApiKey, string! apiKey) -> void
+Softprime.Framework.Api.IApi<TDto, TId>
+Softprime.Framework.Api.IApi<TDto, TId>.Delete(TId id) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult!>!
+Softprime.Framework.Api.IApi<TDto, TId>.Get() -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult!>!
+Softprime.Framework.Api.IApi<TDto, TId>.Get(int page, int size) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult!>!
+Softprime.Framework.Api.IApi<TDto, TId>.Get(TId id) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult!>!
+Softprime.Framework.Api.IApi<TDto, TId>.Post(TDto obj) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult!>!
+Softprime.Framework.Api.IApi<TDto, TId>.Put(TId id, TDto obj) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult!>!

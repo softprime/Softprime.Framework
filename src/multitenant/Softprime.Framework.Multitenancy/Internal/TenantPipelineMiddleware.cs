@@ -16,10 +16,14 @@ namespace Softprime.Framework.Multitenancy.Internal
             = new ConcurrentDictionary<TTenant, Lazy<RequestDelegate>>();
 
         public TenantPipelineMiddleware(
-            RequestDelegate next, 
-            IApplicationBuilder rootApp, 
+            RequestDelegate next,
+            IApplicationBuilder rootApp,
             Action<TenantPipelineBuilderContext<TTenant>, IApplicationBuilder> configuration)
         {
+            ArgumentNullException.ThrowIfNull(next);
+            ArgumentNullException.ThrowIfNull(rootApp);
+            ArgumentNullException.ThrowIfNull(configuration);
+
             _next = next;
             _rootApp = rootApp;
             _configuration = configuration;
@@ -27,26 +31,32 @@ namespace Softprime.Framework.Multitenancy.Internal
 
         public async Task Invoke(HttpContext context)
         {
+            ArgumentNullException.ThrowIfNull(context);
+
             var tenantContext = context.GetTenantContext();
 
-            if (tenantContext != null)
+            if (tenantContext?.Tenant is TTenant tenant)
             {
                 var tenantPipeline = _pipelines.GetOrAdd(
-                    (TTenant)tenantContext.Tenant, 
-                    new Lazy<RequestDelegate>(() => BuildTenantPipeline(tenantContext)));
+                    tenant,
+                    static (resolvedTenant, state) => new Lazy<RequestDelegate>(
+                        () => state.Middleware.BuildTenantPipeline(state.TenantContext, resolvedTenant)),
+                    (Middleware: this, TenantContext: tenantContext));
 
                 await tenantPipeline.Value(context);
             }
         }
 
-        private RequestDelegate BuildTenantPipeline(TenantContext tenantContext)
+        private RequestDelegate BuildTenantPipeline(TenantContext tenantContext, TTenant tenant)
         {
             var branchBuilder = _rootApp.New();
+            branchBuilder.Properties.Remove("__GlobalEndpointRouteBuilder");
+            branchBuilder.Properties.Remove("__EndpointRouteBuilder");
 
             var builderContext = new TenantPipelineBuilderContext<TTenant>
             {
                 TenantContext = tenantContext,
-                Tenant = (TTenant)tenantContext.Tenant
+                Tenant = tenant
             };
 
             _configuration(builderContext, branchBuilder);
