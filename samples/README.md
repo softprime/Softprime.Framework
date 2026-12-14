@@ -12,7 +12,7 @@ Cada diretório abaixo é um projeto autocontido focado em um componente ou cen�
 |---|---|---|---|
 | [`01-Common`](01-Common/) | `Softprime.Samples.Common` | Extensões, validação (CPF/CNPJ), helpers, criptografia | ✅ Implementado |
 | [`02-Domain`](02-Domain/) | `Softprime.Samples.Domain` | Entidades, Value Objects, DomainSignature, lifecycle | ✅ Implementado |
-| [`03-Data-EFCore`](03-Data-EFCore/) | `Softprime.Samples.DataEFCore` | Repositório genérico, Unit of Work e paginação com SQLite na linha EFCore5/`net6.0` | ✅ Implementado |
+| [`03-Data-EFCore`](03-Data-EFCore/) | `Softprime.Samples.DataEFCore` | Repositório genérico, Unit of Work e paginação com SQLite em `EFCore10` (`net10.0;net8.0`) | ✅ Implementado |
 | [`04-WebApi`](04-WebApi/) | `Softprime.Samples.WebApi` | Endpoints REST, contratos CRUD (`IApi`), DTOs, validação e `ApiKeyAuthorizeFilter` | ✅ Implementado |
 | [`05-ApiClient`](05-ApiClient/) | `Softprime.Samples.ApiClient` | Cliente HTTP tipado, paginação, headers `ApiKey`/`TenantKey`, `ApiException` e timeout | ✅ Implementado |
 | [`06-Mailer`](06-Mailer/) | `Softprime.Samples.Mailer` | Templates Razor com despacho em memória (`FakeMailerDispatcher`) | ✅ Implementado |
@@ -40,14 +40,12 @@ Cada diretório abaixo é um projeto autocontido focado em um componente ou cen�
 powershell -ExecutionPolicy Bypass -File ./samples/validate-ci.ps1
 ```
 
-O script executa 14 combinações de sample e runtime com referências a projetos
-e repete as 14 com pacotes NuGet locais. Os samples 01/02/04/05/06/07 rodam em
-`net10.0` e `net8.0`, o 03 em `net6.0` com EFCore5 e o 08 em `net10.0` com EFCore10.
+O script executa 15 combinações de sample e runtime com referências a projetos
+e repete as 15 com pacotes NuGet locais. Os samples 01–07 rodam em
+`net10.0` e `net8.0` (incluindo o 03 em `EFCore10`) e o 08 em `net10.0` com `EFCore10`.
 
-A [execução de 18/11/2026 na `main`](https://github.com/softprime/Softprime.Framework/actions/runs/44386736747),
-no commit `fdafacf`, passou nos dois modos de referência e confirmou que os
-sete samples 01–07 ficaram fora do empacotamento. A execução cobre o sample 03
-com SQLite na linha EFCore5.
+A validação cobre todos os 8 samples nos dois modos (`ProjectReference` e pacotes locais)
+e confirma via auditoria anti-pack que nenhum projeto de exemplo gera `.nupkg` ou `.snupkg`.
 
 Os samples 01–07 usam `ProjectReference` por padrão. O sample 08 usa
 `PackageReference` por padrão. Para validar o consumo por pacotes, o script
@@ -89,7 +87,7 @@ pwsh ./samples/run-smoke-tests.ps1
 ```powershell
 dotnet run --project samples/01-Common/Softprime.Samples.Common.csproj --framework net10.0 -- --smoke-test
 dotnet run --project samples/02-Domain/Softprime.Samples.Domain.csproj --framework net10.0 -- --smoke-test
-dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj --framework net6.0 -- --smoke-test
+dotnet run --project samples/03-Data-EFCore/Softprime.Samples.DataEFCore.csproj --framework net10.0 -- --smoke-test
 dotnet run --project samples/04-WebApi/Softprime.Samples.WebApi.csproj --framework net10.0 -- --smoke-test
 dotnet run --project samples/05-ApiClient/Softprime.Samples.ApiClient.csproj --framework net10.0 -- --smoke-test
 dotnet run --project samples/06-Mailer/Softprime.Samples.Mailer.csproj --framework net10.0 -- --smoke-test

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Softprime.Framework.DAL;
 using Softprime.Framework.Domain.DAL;
-using Softprime.Framework.EFCore5;
+using Softprime.Framework.EFCore;
 
 namespace Softprime.Samples.DataEFCore
 {
@@ -64,7 +64,6 @@ namespace Softprime.Samples.DataEFCore
 
             string dbPath = CreateTempDbPath();
             Console.WriteLine($"[INFO] Banco SQLite efemero criado em: {dbPath}");
-            Console.WriteLine("[NOTA] Usando provisoriamente Softprime.Framework.EFCore5 ate entrega do EFCore10 (#5).");
             Console.WriteLine();
 
             try
@@ -83,7 +82,7 @@ namespace Softprime.Samples.DataEFCore
                 Console.ResetColor();
 
                 long primeiroId;
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
                 {
                     var repo = uow.Repository<Produto>();
 
@@ -116,16 +115,18 @@ namespace Softprime.Samples.DataEFCore
                 Console.WriteLine("--- 2. Read & Paginacao: Get, GetAsync, All e Find paginado ---");
                 Console.ResetColor();
 
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
                 {
                     var repo = uow.Repository<Produto>();
 
                     // Busca por chave (long)
-                    var porId = repo.Get(primeiroId);
+                    var porId = repo.Get(primeiroId)
+                        ?? throw new InvalidOperationException($"Produto Id={primeiroId} nao encontrado.");
                     Console.WriteLine($"Get(id={primeiroId}): {porId.Codigo} - {porId.Nome} (R$ {porId.Preco:N2})");
 
                     // Busca assincrona por predicado
-                    var porCodigo = await repo.GetAsync(p => p.Codigo == "SKU-004");
+                    var porCodigo = await repo.GetAsync(p => p.Codigo == "SKU-004")
+                        ?? throw new InvalidOperationException("Produto SKU-004 nao encontrado.");
                     Console.WriteLine($"GetAsync(SKU-004): {porCodigo.Nome} (Categoria: {porCodigo.Categoria})");
 
                     // Paginacao com Find(filter, out total, index, size)
@@ -144,10 +145,11 @@ namespace Softprime.Samples.DataEFCore
                 Console.WriteLine("--- 3. Update: Atualizacao de Entidade Existente ---");
                 Console.ResetColor();
 
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
                 {
                     var repo = uow.Repository<Produto>();
-                    var mouse = repo.Get(p => p.Codigo == "SKU-002");
+                    var mouse = repo.Get(p => p.Codigo == "SKU-002")
+                        ?? throw new InvalidOperationException("Produto SKU-002 nao encontrado.");
                     decimal precoAnterior = mouse.Preco;
                     mouse.Preco = 199.90m;
 
@@ -164,11 +166,12 @@ namespace Softprime.Samples.DataEFCore
                 Console.ResetColor();
 
                 // 4a. Cenario de Rollback
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
-                using (var tx = await uow.DbContext.Database.BeginTransactionAsync())
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
+                using (var tx = await uow.Context.Database.BeginTransactionAsync())
                 {
                     var repo = uow.Repository<Produto>();
-                    var teclado = repo.Get(p => p.Codigo == "SKU-003");
+                    var teclado = repo.Get(p => p.Codigo == "SKU-003")
+                        ?? throw new InvalidOperationException("Produto SKU-003 nao encontrado.");
                     decimal precoOriginal = teclado.Preco;
 
                     try
@@ -188,18 +191,20 @@ namespace Softprime.Samples.DataEFCore
                 }
 
                 // Confirma que o Rollback preservou o valor original no banco
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
                 {
-                    var teclado = uow.Repository<Produto>().Get(p => p.Codigo == "SKU-003");
+                    var teclado = uow.Repository<Produto>().Get(p => p.Codigo == "SKU-003")
+                        ?? throw new InvalidOperationException("Produto SKU-003 nao encontrado.");
                     Console.WriteLine($"Verificacao pos-rollback SKU-003: Preco mantido em R$ {teclado.Preco:N2} (Esperado: R$ 349,50)");
                 }
 
                 // 4b. Cenario de Commit
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
-                using (var tx = await uow.DbContext.Database.BeginTransactionAsync())
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
+                using (var tx = await uow.Context.Database.BeginTransactionAsync())
                 {
                     var repo = uow.Repository<Produto>();
-                    var teclado = repo.Get(p => p.Codigo == "SKU-003");
+                    var teclado = repo.Get(p => p.Codigo == "SKU-003")
+                        ?? throw new InvalidOperationException("Produto SKU-003 nao encontrado.");
                     teclado.Preco = 329.90m;
                     repo.Update(teclado);
                     uow.SaveChanges();
@@ -213,7 +218,7 @@ namespace Softprime.Samples.DataEFCore
                 Console.WriteLine("--- 5. Delete: Remocao por Predicado ---");
                 Console.ResetColor();
 
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
                 {
                     var repo = uow.Repository<Produto>();
                     repo.Delete(p => !p.Ativo);
@@ -250,7 +255,7 @@ namespace Softprime.Samples.DataEFCore
 
                 long savedId;
                 // 1. Teste de Create + IsTransient
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
                 {
                     var repo = uow.Repository<Produto>();
                     var p1 = new Produto("SMK-01", "Item 1", "CatA", 10m, true);
@@ -272,7 +277,7 @@ namespace Softprime.Samples.DataEFCore
                 }
 
                 // 2. Teste de Read + Paginacao
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
                 {
                     var repo = uow.Repository<Produto>();
                     var found = await repo.GetAsync(savedId);
@@ -289,40 +294,43 @@ namespace Softprime.Samples.DataEFCore
                 }
 
                 // 3. Teste de Update + Transacao (Rollback e Commit)
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
-                using (var tx = await uow.DbContext.Database.BeginTransactionAsync())
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
+                using (var tx = await uow.Context.Database.BeginTransactionAsync())
                 {
                     var repo = uow.Repository<Produto>();
-                    var item = repo.Get(p => p.Codigo == "SMK-02");
+                    var item = repo.Get(p => p.Codigo == "SMK-02")
+                        ?? throw new InvalidOperationException("Item SMK-02 nao encontrado.");
                     item.Preco = 999m;
                     repo.Update(item);
                     uow.SaveChanges();
                     await tx.RollbackAsync();
                 }
 
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
                 {
                     var repo = uow.Repository<Produto>();
-                    var item = repo.Get(p => p.Codigo == "SMK-02");
+                    var item = repo.Get(p => p.Codigo == "SMK-02")
+                        ?? throw new InvalidOperationException("Item SMK-02 nao encontrado.");
                     if (item.Preco != 20m)
                         throw new InvalidOperationException($"Rollback falhou: preco esperado 20, encontrado {item.Preco}.");
 
-                    using var tx = await uow.DbContext.Database.BeginTransactionAsync();
+                    using var tx = await uow.Context.Database.BeginTransactionAsync();
                     item.Preco = 25m;
                     repo.Update(item);
                     uow.SaveChanges();
                     await tx.CommitAsync();
                 }
 
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
                 {
-                    var item = uow.Repository<Produto>().Get(p => p.Codigo == "SMK-02");
+                    var item = uow.Repository<Produto>().Get(p => p.Codigo == "SMK-02")
+                        ?? throw new InvalidOperationException("Item SMK-02 nao encontrado.");
                     if (item.Preco != 25m)
                         throw new InvalidOperationException($"Commit falhou: preco esperado 25, encontrado {item.Preco}.");
                 }
 
                 // 4. Teste de Delete
-                using (var uow = new SampleUnitOfWork(new SampleDbContext(options)))
+                using (var uow = new EFUnitOfWork<SampleDbContext>(new SampleDbContext(options)))
                 {
                     var repo = uow.Repository<Produto>();
                     repo.Delete(p => !p.Ativo);
@@ -408,13 +416,6 @@ namespace Softprime.Samples.DataEFCore
                 entity.Property(p => p.Categoria).IsRequired().HasMaxLength(100);
                 entity.Property(p => p.Preco).HasPrecision(18, 2);
             });
-        }
-    }
-
-    public class SampleUnitOfWork : EFUnitOfWork<SampleDbContext>
-    {
-        public SampleUnitOfWork(SampleDbContext context) : base(context)
-        {
         }
     }
 
