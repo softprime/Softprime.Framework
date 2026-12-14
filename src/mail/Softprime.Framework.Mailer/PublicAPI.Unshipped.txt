@@ -1,0 +1,7 @@
+Softprime.Framework.Mailer.ITemplateRenderer
+Softprime.Framework.Mailer.ITemplateRenderer.RenderAsync<T>(string templateKey, T model) -> System.Threading.Tasks.Task<string>
+Softprime.Framework.Mailer.RazorLightTemplateRenderer
+Softprime.Framework.Mailer.RazorLightTemplateRenderer.RazorLightTemplateRenderer(RazorLight.RazorLightEngine engine) -> void
+Softprime.Framework.Mailer.RazorLightTemplateRenderer.RazorLightTemplateRenderer(System.Type templateRootType) -> void
+Softprime.Framework.Mailer.RazorLightTemplateRenderer.RenderAsync<T>(string templateKey, T model) -> System.Threading.Tasks.Task<string>
+Softprime.Framework.Mailer.SoftprimeMailer.SoftprimeMailer(Softprime.Framework.Mailer.Models.SoftprimeMailerSettings settings, Softprime.Framework.Mailer.ISoftprimeMailerDispatcher dispatcher, Softprime.Framework.Mailer.ITemplateRenderer templateRenderer) -> void

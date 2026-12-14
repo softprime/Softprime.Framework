@@ -125,6 +125,64 @@ namespace Softprime.Framework.Mailer.Tests
             dispatcher.Calls.Should().Be(0);
         }
 
+        [Fact]
+        public async Task Send_CustomTemplateRenderer_UsesRendererWithoutRazorEngine()
+        {
+            var expected = new MailerResponse { Sent = true };
+            var dispatcher = new RecordingDispatcher(expected);
+            var renderer = new FakeTemplateRenderer("<p>Rendered via fake</p>");
+            ISoftprimeMailer mailer = new SoftprimeMailer(new SoftprimeMailerSettings
+            {
+                DefaultFromEmail = "billing@example.test",
+                DefaultFromName = "Test Billing"
+            }, dispatcher, renderer);
+            var model = CreateModel();
+
+            var response = await mailer.Send("CustomKey", model, "Fake rendered", "plain text");
+
+            response.Should().BeSameAs(expected);
+            renderer.Calls.Should().Be(1);
+            renderer.LastTemplateKey.Should().Be("CustomKey");
+            renderer.LastModel.Should().BeSameAs(model);
+            dispatcher.Calls.Should().Be(1);
+            dispatcher.Html.Should().Be("<p>Rendered via fake</p>");
+            dispatcher.PlainText.Should().Be("plain text");
+        }
+
+        [Fact]
+        public async Task Send_CustomTemplateRendererThrows_DoesNotInvokeDispatcher()
+        {
+            var failure = new InvalidOperationException("synthetic renderer failure");
+            var dispatcher = new RecordingDispatcher(new MailerResponse { Sent = true });
+            var renderer = new FakeTemplateRenderer(failure);
+            ISoftprimeMailer mailer = new SoftprimeMailer(new SoftprimeMailerSettings
+            {
+                DefaultFromEmail = "billing@example.test",
+                DefaultFromName = "Test Billing"
+            }, dispatcher, renderer);
+
+            Func<Task> send = () => mailer.Send("BrokenKey", CreateModel(), "Should fail");
+
+            (await send.Should().ThrowExactlyAsync<InvalidOperationException>()).Which.Should().BeSameAs(failure);
+            dispatcher.Calls.Should().Be(0);
+        }
+
+        [Fact]
+        public void Constructor_NullArguments_ThrowArgumentNullException()
+        {
+            var settings = new SoftprimeMailerSettings();
+            var dispatcher = new RecordingDispatcher(new MailerResponse());
+            var renderer = new FakeTemplateRenderer("<p>ok</p>");
+
+            Action nullSettings = () => new SoftprimeMailer(null, dispatcher, renderer);
+            Action nullDispatcher = () => new SoftprimeMailer(settings, null, renderer);
+            Action nullRenderer = () => new SoftprimeMailer(settings, dispatcher, (ITemplateRenderer)null);
+
+            nullSettings.Should().ThrowExactly<ArgumentNullException>();
+            nullDispatcher.Should().ThrowExactly<ArgumentNullException>();
+            nullRenderer.Should().ThrowExactly<ArgumentNullException>();
+        }
+
         private static ReceiptModel CreateModel()
         {
             return new ReceiptModel
@@ -176,6 +234,34 @@ namespace Softprime.Framework.Mailer.Tests
                 PlainText = plainTextContent;
                 Attachments = attachments;
                 return Failure == null ? Task.FromResult(_response) : Task.FromException<MailerResponse>(Failure);
+            }
+        }
+
+        private sealed class FakeTemplateRenderer : ITemplateRenderer
+        {
+            private readonly string _html;
+            private readonly Exception _failure;
+
+            public FakeTemplateRenderer(string html)
+            {
+                _html = html;
+            }
+
+            public FakeTemplateRenderer(Exception failure)
+            {
+                _failure = failure;
+            }
+
+            public int Calls { get; private set; }
+            public string LastTemplateKey { get; private set; }
+            public object LastModel { get; private set; }
+
+            public Task<string> RenderAsync<T>(string templateKey, T model)
+            {
+                Calls++;
+                LastTemplateKey = templateKey;
+                LastModel = model;
+                return _failure == null ? Task.FromResult(_html) : Task.FromException<string>(_failure);
             }
         }
     }
