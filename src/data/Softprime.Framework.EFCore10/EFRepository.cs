@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Softprime.Framework.DAL.Entity;
@@ -28,8 +30,51 @@ namespace Softprime.Framework.EFCore
 
         public IQueryable<TEntity> All() => Entities;
 
+        /// <summary>
+        /// Retorna uma consulta para o conjunto de entidades com suporte opcional a não rastreamento
+        /// com resolução de identidade e divisão de consultas.
+        /// </summary>
+        public IQueryable<TEntity> Query(bool noTrackingWithIdentityResolution = false, bool splitQuery = false)
+        {
+            IQueryable<TEntity> query = Entities;
+
+            if (noTrackingWithIdentityResolution)
+            {
+                query = query.AsNoTrackingWithIdentityResolution();
+            }
+
+            if (splitQuery)
+            {
+                query = query.AsSplitQuery();
+            }
+
+            return query;
+        }
+
+        /// <summary>
+        /// Retorna todas as entidades sem rastreamento de alterações e com resolução de identidade.
+        /// </summary>
+        public IQueryable<TEntity> AllNoTrackingWithIdentityResolution(bool splitQuery = false) =>
+            Query(noTrackingWithIdentityResolution: true, splitQuery: splitQuery);
+
         public IQueryable<TEntity> Find(Expression<Func<TEntity, bool>> predicate) =>
             Entities.Where(predicate);
+
+        /// <summary>
+        /// Executa uma consulta filtrada de forma assíncrona com suporte opcional a não rastreamento
+        /// com resolução de identidade e divisão de consultas.
+        /// </summary>
+        public Task<List<TEntity>> FindAsync(
+            Expression<Func<TEntity, bool>> predicate,
+            bool noTrackingWithIdentityResolution = false,
+            bool splitQuery = false,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(predicate);
+            return Query(noTrackingWithIdentityResolution, splitQuery)
+                .Where(predicate)
+                .ToListAsync(cancellationToken);
+        }
 
         /// <summary>
         /// Filtra e pagina os resultados. O total corresponde à quantidade de itens da página.
@@ -39,6 +84,27 @@ namespace Softprime.Framework.EFCore
             var page = Find(filter).Skip(index * size).Take(size);
             total = page.Count();
             return page;
+        }
+
+        /// <summary>
+        /// Filtra e pagina os resultados de forma assíncrona, calculando o total de registros antes de paginar.
+        /// </summary>
+        public async Task<PagedResult<TEntity>> FindPagedAsync(
+            Expression<Func<TEntity, bool>>? filter = null,
+            int index = 0,
+            int size = 50,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(index);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size);
+
+            IQueryable<TEntity> query = filter is null ? Entities : Entities.Where(filter);
+            var totalCount = await query.CountAsync(cancellationToken).ConfigureAwait(false);
+            var items = totalCount == 0
+                ? new List<TEntity>()
+                : await query.Skip(index * size).Take(size).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+            return new PagedResult<TEntity>(items, index, size, totalCount);
         }
 
         // As buscas retornam null quando não há resultado. A assinatura legada da DAL não expressa isso.
@@ -84,6 +150,96 @@ namespace Softprime.Framework.EFCore
         {
             var entities = await Find(predicate).ToListAsync().ConfigureAwait(false);
             Entities.RemoveRange(entities);
+        }
+
+        /// <summary>
+        /// Exclui em lote no banco de dados as entidades que atendem ao predicado sem carregá-las em memória.
+        /// </summary>
+        public Task<int> DeleteRangeAsync(
+            Expression<Func<TEntity, bool>> predicate,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(predicate);
+            return Entities.Where(predicate).ExecuteDeleteAsync(cancellationToken);
+        }
+
+        /// <summary>
+        /// Atualiza em lote no banco de dados as entidades que atendem ao predicado sem carregá-las em memória.
+        /// </summary>
+        public Task<int> UpdateRangeAsync(
+            Expression<Func<TEntity, bool>> predicate,
+            Action<BulkUpdateBuilder<TEntity>> setProperties) =>
+            UpdateRangeAsync(predicate, setProperties, CancellationToken.None);
+
+        /// <summary>
+        /// Atualiza em lote no banco de dados as entidades que atendem ao predicado sem carregá-las em memória.
+        /// </summary>
+        public Task<int> UpdateRangeAsync(
+            Expression<Func<TEntity, bool>> predicate,
+            Action<BulkUpdateBuilder<TEntity>> setProperties,
+            CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(predicate);
+            ArgumentNullException.ThrowIfNull(setProperties);
+
+            var builder = new BulkUpdateBuilder<TEntity>();
+            setProperties(builder);
+            return builder.ExecuteAsync(Entities.Where(predicate), cancellationToken);
+        }
+
+        /// <summary>
+        /// Atualiza em lote no banco de dados uma propriedade das entidades que atendem ao predicado sem carregá-las em memória.
+        /// </summary>
+        public Task<int> UpdateRangeAsync<TProperty>(
+            Expression<Func<TEntity, bool>> predicate,
+            Expression<Func<TEntity, TProperty>> propertyExpression,
+            TProperty value) =>
+            UpdateRangeAsync(predicate, propertyExpression, value, CancellationToken.None);
+
+        /// <summary>
+        /// Atualiza em lote no banco de dados uma propriedade das entidades que atendem ao predicado sem carregá-las em memória.
+        /// </summary>
+        public Task<int> UpdateRangeAsync<TProperty>(
+            Expression<Func<TEntity, bool>> predicate,
+            Expression<Func<TEntity, TProperty>> propertyExpression,
+            TProperty value,
+            CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(predicate);
+            ArgumentNullException.ThrowIfNull(propertyExpression);
+
+            return UpdateRangeAsync(
+                predicate,
+                builder => builder.SetProperty(propertyExpression, value),
+                cancellationToken);
+        }
+
+        /// <summary>
+        /// Atualiza em lote no banco de dados uma propriedade com base em uma expressão para as entidades que atendem ao predicado.
+        /// </summary>
+        public Task<int> UpdateRangeAsync<TProperty>(
+            Expression<Func<TEntity, bool>> predicate,
+            Expression<Func<TEntity, TProperty>> propertyExpression,
+            Expression<Func<TEntity, TProperty>> valueExpression) =>
+            UpdateRangeAsync(predicate, propertyExpression, valueExpression, CancellationToken.None);
+
+        /// <summary>
+        /// Atualiza em lote no banco de dados uma propriedade com base em uma expressão para as entidades que atendem ao predicado.
+        /// </summary>
+        public Task<int> UpdateRangeAsync<TProperty>(
+            Expression<Func<TEntity, bool>> predicate,
+            Expression<Func<TEntity, TProperty>> propertyExpression,
+            Expression<Func<TEntity, TProperty>> valueExpression,
+            CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(predicate);
+            ArgumentNullException.ThrowIfNull(propertyExpression);
+            ArgumentNullException.ThrowIfNull(valueExpression);
+
+            return UpdateRangeAsync(
+                predicate,
+                builder => builder.SetProperty(propertyExpression, valueExpression),
+                cancellationToken);
         }
 
         public async Task<TEntity> SaveAsync(TEntity entity) =>

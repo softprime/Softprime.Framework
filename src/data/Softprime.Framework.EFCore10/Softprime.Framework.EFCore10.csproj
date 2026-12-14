@@ -20,6 +20,7 @@
     <None Include="..\..\LICENSE.txt" Pack="true" PackagePath="" />
     <None Include="logo-nuget.png" Pack="true" PackagePath="" />
     <ProjectReference Include="..\Softprime.Framework.DAL\Softprime.Framework.DAL.csproj" />
+    <ProjectReference Include="..\Softprime.Framework.Domain\Softprime.Framework.Domain.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="$(EFCoreVersion)" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="$(EFCoreVersion)" />
   </ItemGroup>
