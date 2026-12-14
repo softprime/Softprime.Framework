@@ -37,7 +37,7 @@ try {
             if ([IO.Path]::GetFullPath($metadata.source).TrimEnd('\', '/') -ne $feed.TrimEnd('\', '/')) {
                 throw "Origem inesperada para $key em $framework."
             }
-            $assetFramework = 'netstandard2.1'
+            $assetFramework = 'netstandard2.0'
             if ($framework -eq 'net48') {
                 $assetFramework = if ($package -in $net48Assets) { 'net48' } else { 'netstandard2.0' }
             }

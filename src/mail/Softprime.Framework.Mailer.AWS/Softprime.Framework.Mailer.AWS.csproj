@@ -1,7 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;netstandard2.1;net48</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net48</TargetFrameworks>
     <Description>Sender da Amazon Simple Email Service para envio de E-mails utilizando a biblioteca Softprime.Framework.Mailer</Description>
     <PackageTags>Softprime;Framework;Mail;Email;Mailer;AwsMail</PackageTags>
     <!-- Sem PackageValidationBaselineVersion: NuGet possui apenas 2.0.1 com sobrecarga Task<MailerResponse> Send -->
