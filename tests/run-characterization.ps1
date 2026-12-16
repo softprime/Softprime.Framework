@@ -1,4 +1,4 @@
-
+﻿
 [CmdletBinding()]
 param()
 
@@ -17,7 +17,7 @@ try {
 
     & dotnet restore src/Softprime.Framework.All.sln
     if ($LASTEXITCODE) { throw 'Falha no restore da SDK.' }
-    & dotnet build src/Softprime.Framework.All.sln -c Release --no-restore -p:GeneratePackageOnBuild=false
+    & dotnet build src/Softprime.Framework.All.sln -c Release --no-restore -p:GeneratePackageOnBuild=false -p:TreatWarningsAsErrors=true
     if ($LASTEXITCODE) { throw 'Falha no build da SDK.' }
 
     $runs = 0

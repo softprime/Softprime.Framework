@@ -36,7 +36,7 @@ try {
 
     # Versao exclusiva e cache vazio impedem consumir pacote antigo.
     $production = 'src/Softprime.Framework.All.sln'
-    $versionProps = @("-p:Version=$version", "-p:PackageVersion=$version")
+    $versionProps = @("-p:Version=$version", "-p:PackageVersion=$version", '-p:TreatWarningsAsErrors=true')
     Invoke-Dotnet (@('restore', $production) + $versionProps)
     Invoke-Dotnet (@('build', $production, '-c', 'Release', '--no-restore') + $versionProps)
     Invoke-Dotnet (@('pack', $production, '-c', 'Release', '--no-build', '--no-restore', '-o', $feed) + $versionProps)
