@@ -11,7 +11,7 @@
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>2.0.0</Version>
+    <VersionPrefix>2.0.0</VersionPrefix>
     <EnablePackageValidation>true</EnablePackageValidation>
   </PropertyGroup>
 
