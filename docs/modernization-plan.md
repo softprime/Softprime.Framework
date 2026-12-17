@@ -30,7 +30,7 @@ Fatos confirmados por leitura direta do repositório (não inferidos):
 
 - Solution única: `src/Softprime.Framework.All.sln` com **15 projetos de biblioteca** em 5 áreas (general, data, api, mail, multitenant): 14 projetos em `Version=2.0.0` e `Softprime.Framework.EFCore10` em `Version=3.0.0` ([#46]).
 - **14 projetos em `Version=2.0.0`** e **`EFCore10` em `Version=3.0.0`**, todos sem `PackageId` explícito (o id do pacote é o nome do projeto) e com `GeneratePackageOnBuild=true`.
-- **Já existentes na `main`:** 12 projetos de testes de caracterização + `tests/PackageSmoke` ([#51]–[#53], [#55]–[#58]), workflows `.github/workflows/sdk-ci.yml` e `.github/workflows/samples-ci.yml`, e 7 samples isolados (`01-Common` a `07-Multitenancy`) com `samples/Directory.Build.props` e `samples/Softprime.Framework.Samples.sln` ([#19]). **Ainda fora da `main` (em PRs abertos ou pendentes):** `src/Directory.Build.props` e `PublicAPI.*.txt` (PR `#68`), testes de `EF6`/`NH` (PR `#63`), `08-CompleteSample` (PR `#48`), atualização de `samples-ci.yml` (PR `#49`), `README.md` (PR `#50`), `Directory.Packages.props` (adiado), workflow manual de publicação (`workflow_dispatch`) e tags/releases.
+- **Já existentes na `main`:** 12 projetos de testes de caracterização (incluindo `EF6`/`NH` com cenários SQL Server/Oracle [#54] e `EFCore10` [#76]) + `tests/PackageSmoke` ([#51]–[#58]), `src/Directory.Build.props` e `PublicAPI.*.txt` ([#67]), workflows `.github/workflows/sdk-ci.yml` (preflight, `TreatWarningsAsErrors`, caracterização e validação de pacotes/assets — [#58], [#78]) e `.github/workflows/samples-ci.yml`, 8 samples (`01-Common` a `08-CompleteSample`, com `03-Data-EFCore` migrado para `EFCore10` — [#19], [#20], [#77]), remoção de `netstandard2.1` nos compartilhados/legados ([#71]), modernização de `Api`/`Multitenancy` para `3.0.0` ([#72]), atualização de dependências ([#73]), modernização de `Common.Security` ([#74]) e desacoplamento de `ITemplateRenderer` + `RazorLight 2.3.1` em `Mailer` ([#75]). **Pendente na Fase 3 ([#79]):** workflow manual de publicação (`workflow_dispatch`), saneamento de feed privado/depreciação de `EFCore5` e homologação com aplicações-piloto (`net48` e moderna). `Directory.Packages.props` permanece adiado.
 - Metadados NuGet (Authors `Marcelo Paiva`, Company `Softprime`, licença `LICENSE.txt` MIT, ícone `logo-nuget.png`, URLs do GitHub) estão **duplicados** em cada `.csproj`.
 - A dependência `Domain → DAL` existe e é intencional no desenho atual (entidades de domínio referenciam contratos de persistência). Classificar como "a corrigir" exigiria decisão — **não** refatorar agora.
 
@@ -328,7 +328,7 @@ A implementação futura será considerada validada quando os 14 projetos import
 
 ## Plano de modernização da camada de dados (#5)
 
-Planejamento concluído. `Softprime.Framework.EFCore10` implementado ([#46]); remoção de `netstandard2.1` nas linhas legadas e depreciação de `EFCore5` pendentes.
+Planejamento concluído e execução entregue: `Softprime.Framework.EFCore10` implementado e complementado ([#46], [#76]) e `netstandard2.1` removido das linhas compartilhadas/legadas aplicáveis ([#71]); depreciação de `EFCore5` no feed permanece para a Fase 3 ([#79]).
 
 > **Planejamento oficial da camada de persistência aprovado na issue [#5]** (Fase 2 — Modernizar seletivamente). Documento de especificação detalhada: 👉 **[Plano de Modernização da Camada de Dados (`docs/data-layer-modernization-plan.md`)](data-layer-modernization-plan.md)**.
 
@@ -365,9 +365,9 @@ Planejamento concluído. `Softprime.Framework.EFCore10` implementado ([#46]); re
 - [#9] Centralização de metadados / avaliar CPM (P2) — *Concluído no planejamento*
 
 ### Fase 2 — Modernizar seletivamente (só após os gates)
-- [#4] ASP.NET Core / MVC 2.2 → moderno (P1) — *Concluído no planejamento*
-- [#5] Legado EF Core/EF6/NH + implementação EF Core 10 (P1) — *`EFCore10` implementado ([#46]); limpeza de `netstandard2.1` nos pacotes legados pendente*
-- [#6] Auditoria/atualização de dependências + segurança `Common.Security` (P1)
+- [#4] ASP.NET Core / MVC 2.2 → moderno (P1) — *Implementado (`Api` e `Multitenancy` em `3.0.0`, [#72])*
+- [#5] Legado EF Core/EF6/NH + implementação EF Core 10 (P1) — *Implementado (`EFCore10` [#46]/[#76] e limpeza de `netstandard2.1` [#71])*
+- [#6] Auditoria/atualização de dependências + segurança `Common.Security` (P1) — *Implementado ([#73], [#74], [#75])*
 
 ### Fase 3 — Consolidar e homologar
 - [#13] Atualizar documentação/diretrizes para a arquitetura aprovada (P1) — *Concluído*
@@ -393,7 +393,7 @@ Planejamento concluído. `Softprime.Framework.EFCore10` implementado ([#46]); re
 
 ## Auditoria de dependências e segurança (`Common.Security`) (#6)
 
-Auditoria documental concluída. Implementação e validação das atualizações pendentes.
+Auditoria documental concluída e atualizações da Fase 2 integradas (`Api.Client`, `NH`, `EF6`, `Mailer.AWS`, `Mailer.SendGrid`, `Mailer`/`RazorLight`, `Common.Security` em [#73]–[#75]).
 
 > **Planejamento oficial de dependências e segurança aprovado na issue [#6]** (Fase 2 — Modernizar seletivamente). Documento de especificação detalhada: 👉 **[Relatório de Auditoria de Dependências e Segurança (`docs/dependency-and-security-audit.md`)](dependency-and-security-audit.md)**.
 
@@ -442,17 +442,19 @@ A #22 foi concluída e fechada após integração da revisão do PR `#43`. A cro
 | [#8]  | Planejamento de CI (GitHub Actions) | P1 | 1 | relaciona #7, #3, #12 | Entregue ([docs/ci-pipeline-spec.md](ci-pipeline-spec.md)) |
 | [#9]  | Centralizar metadados / avaliar CPM | P2 | 1 | relaciona #12, #3 | Entregue (Seção "Padronização de metadados e versões") |
 | [#4]  | ASP.NET Core / MVC 2.2 → moderno | P1 | 2 | relaciona #3, #10, #11, #12 | Entregue ([docs/aspnetcore-modernization-plan.md](aspnetcore-modernization-plan.md)) |
-| [#5]  | Legado EF/NH + EF Core 10 | P1 | 2 | relaciona #3, #10, #12 | `EFCore10` entregue ([#46]); remoção de `netstandard2.1` pendente |
-| [#6]  | Dependências + segurança `Common.Security` | P1 | 2 | relaciona #3, #11, #12 | Implementação pendente |
+| [#5]  | Legado EF/NH + EF Core 10 | P1 | 2 | relaciona #3, #10, #12 | Implementado (`EFCore10` [#46]/[#76] e remoção de `netstandard2.1` [#71]) |
+| [#6]  | Dependências + segurança `Common.Security` | P1 | 2 | relaciona #3, #11, #12 | Implementado ([#73], [#74], [#75]) |
 | [#13] | [Docs/Kiro] Atualizar diretrizes | P1 | 3 | relaciona #3, #12 | Entregue (`README.md`, `.kiro/steering/`, `CONTRIBUTING.md`) |
-| [#23] | [Frente B] Samples e experiência do desenvolvedor (DX) | P1 | DX | relaciona #18, #19, #20, #21 | PR aberto (`#50`) aguardando merge |
+| [#23] | [Frente B] Samples e experiência do desenvolvedor (DX) | P1 | DX | relaciona #18, #19, #20, #21 | Concluído (`01`–`08` e `samples-ci.yml`) |
 | [#18] | [DX] Definir padrão de samples e documentação | P1 | DX | — | Entregue ([docs/samples-design.md](samples-design.md)) |
-| [#19] | [Samples] Exemplos isolados por componente (01–07) | P2 | DX | #18, #3 | Entregue ([samples/README.md](../samples/README.md)) |
-| [#20] | [Samples] Aplicação demonstrativa integrada (08) | P2 | DX | #19 | Implementado em PR aberto (`#48`) aguardando merge |
-| [#21] | [CI] Compilar e executar smoke tests dos samples | P2 | DX | #18, #8 | Workflow na `main` (`samples-ci.yml`); validação do sample 08 em PR aberto (`#49`) |
-| [#51]–[#53], [#55]–[#58] | Caracterização SDK e CI (`sdk-ci.yml`) | P0–P1 | 0–1 | #7, #8 | Entregues na `main` (`tests/` e `.github/workflows/sdk-ci.yml`) |
-| [#54] | Caracterização EF6 e NHibernate | P1 | 0 | #7 | Validado com SQL Server e Oracle; PR aberto (`#63`) aguardando merge |
-| [#67] | Implementar `src/Directory.Build.props` e baseline de APIs | P1 | 1 | #9, #11 | Implementado em PR aberto (`#68`) aguardando merge |
+| [#19] | [Samples] Exemplos isolados por componente (01–07) | P2 | DX | #18, #3 | Entregue ([samples/README.md](../samples/README.md); `03` migrado em [#77]) |
+| [#20] | [Samples] Aplicação demonstrativa integrada (08) | P2 | DX | #19 | Entregue (`samples/08-CompleteSample`) |
+| [#21] | [CI] Compilar e executar smoke tests dos samples | P2 | DX | #18, #8 | Entregue (`samples-ci.yml` e `samples/validate-ci.ps1`) |
+| [#51]–[#58] | Caracterização SDK, `EF6`/`NH` e CI (`sdk-ci.yml`) | P0–P1 | 0–1 | #7, #8 | Entregues na `main` (`tests/` e `.github/workflows/sdk-ci.yml`) |
+| [#67] | Implementar `src/Directory.Build.props` e baseline de APIs | P1 | 1 | #9, #11 | Entregue na `main` (`src/Directory.Build.props` e `PublicAPI.*.txt`) |
+| [#71]–[#77] | Execução da Fase 2 (targets, web, deps, security, mailer, EFCore10, sample 03) | P1 | 2 | #4, #5, #6, #67 | Entregues na `main` (PRs `#80`–`#86`) |
+| [#78] | Completar pipeline de produção (`preflight`, `TreatWarningsAsErrors`, spec) | P1 | 1–3 | #67, #73, #75 | Implementado em `.github/workflows/sdk-ci.yml`, `tests/ci-preflight.ps1` e `docs/ci-pipeline-spec.md` |
+| [#79] | Workflow manual de release NuGet, saneamento de feed e homologação com pilotos | P1 | 3 | #71–#78 | Pendente (Fase 3) |
 
 ### Critérios de aceite e merges de origem (#4 e #13)
 
@@ -501,3 +503,12 @@ Começar **somente** pela Fase 0: [#10], [#11] e [#7]. São somente planejamento
 [#55]: https://github.com/softprime/Softprime.Framework/issues/55
 [#58]: https://github.com/softprime/Softprime.Framework/issues/58
 [#67]: https://github.com/softprime/Softprime.Framework/issues/67
+[#71]: https://github.com/softprime/Softprime.Framework/issues/71
+[#72]: https://github.com/softprime/Softprime.Framework/issues/72
+[#73]: https://github.com/softprime/Softprime.Framework/issues/73
+[#74]: https://github.com/softprime/Softprime.Framework/issues/74
+[#75]: https://github.com/softprime/Softprime.Framework/issues/75
+[#76]: https://github.com/softprime/Softprime.Framework/issues/76
+[#77]: https://github.com/softprime/Softprime.Framework/issues/77
+[#78]: https://github.com/softprime/Softprime.Framework/issues/78
+[#79]: https://github.com/softprime/Softprime.Framework/issues/79

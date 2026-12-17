@@ -19,9 +19,9 @@ A automação de Integração Contínua (CI) do `Softprime.Framework` via **GitH
 5. **Integração e Isolamento de Samples (#21):** As aplicações de exemplo (`samples/**`) devem ser compiladas e exercitadas por testes pontuais (*smoke tests*) usando banco SQLite efêmero em arquivo temporário no runner. É expressamente proibido empacotar binários de samples nos `.nupkg` do framework.
 6. **Proibição Irrevogável de Publicação Automática de Pacotes:** O pipeline de CI **nunca** executa comandos de publicação (`dotnet nuget push`) em feeds NuGet corporativos ou públicos. Os pacotes gerados em Release são preservados estritamente como artefatos temporários de build para inspeção e smoke tests locais, com retenção de **7 dias**. A publicação oficial permanece restrita a um workflow manual dedicado (`workflow_dispatch`), com *sign-off* dos mantenedores ([#12]).
 
-> [!IMPORTANT]
-> **Natureza de Planejamento (Fase 1):**  
-> Em total conformidade com os critérios de aceite da issue [#8], este documento é **estritamente de especificação arquitetural**. **Nenhum arquivo `.github/workflows/*.yml` ou código de produção/teste é criado ou alterado nesta rodada**. A implementação física dos workflows ocorrerá na Fase de Desenvolvimento.
+> [!NOTE]
+> **Estado de implementação (#58, #21, #78):**
+> Os workflows reais do repositório estão implementados em `.github/workflows/sdk-ci.yml` (preflight, caracterização, `-p:TreatWarningsAsErrors=true`, validação de pacotes/assets e upload de artefatos TRX/NuGet sem push) e `.github/workflows/samples-ci.yml` (build, smoke tests dos 8 samples e auditoria anti-pack). As seções abaixo mantêm o desenho normativo de referência e a seção 8 registra o mapeamento exato com a implementação vigente.
 
 ---
 
@@ -443,34 +443,28 @@ jobs:
 
 ## 8. Resumo Operacional para Desenvolvedores
 
-### Validação implementada dos samples (#21)
+### Validação implementada em produção (#58, #21, #77, #78)
 
-O workflow `samples-ci.yml` executa `samples/validate-ci.ps1` em pull requests
-e pushes para as branches configuradas. O runner Windows também compila e
-empacota a solução de produção, que inclui bibliotecas em `net48`.
-São 14 combinações em cada modo de referência (28 execuções): seis samples
-em `net8.0`/`net10.0`, Data-EFCore em `net6.0` e CompleteSample em `net10.0`.
-O CompleteSample cria um arquivo SQLite temporário para cada execução, testa
-os cadastros e o isolamento de tenants e descarta o arquivo ao terminar.
-O segundo modo consome pacotes locais com versão exclusiva, cache isolado e
-mapeamento de fontes que restringe `Softprime.Framework.*` ao feed gerado.
-Os assets de restore e os metadados do cache são conferidos antes do build.
-A auditoria avalia `IsPackable` dos oito samples e rejeita qualquer pacote gerado
-por seu `pack`, sem depender de convenções de nomes. Comandos nativos com exit
-code diferente de zero interrompem a validação. Pacotes de validação e assets
-são guardados por sete dias como artefatos; não há publicação.
+A esteira real no GitHub Actions está dividida em dois workflows 100% Windows (`windows-latest`, shell `pwsh`), sem qualquer publicação automática (`permissions: contents: read`, `packages: none`, sem `dotnet nuget push`):
 
-O restante do YAML conceitual deste documento continua sendo especificação
-do pipeline de produção, cuja implementação não faz parte da issue #21.
+1. **`.github/workflows/sdk-ci.yml` (`SDK Characterization & Package Validation`):**
+   - **Gatilhos:** `pull_request` e `push` para `main` e `release/**` filtrados por `src/**`, `tests/**`, `samples/**` e `.github/workflows/sdk-ci.yml`, além de `workflow_dispatch`.
+   - **Job `preflight`:** executa `tests/ci-preflight.ps1`, validando integridade XML e ausência de ciclos de referência em `src/`, `tests/` e `samples/`, `git diff --check` e `dotnet format --verify-no-changes --no-restore --include` sobre arquivos C# adicionados em `src/`.
+   - **Job `characterization` (`needs: preflight`):** instala SDKs `6.0.x` (exigido por `tests/Softprime.Framework.EFCore5.Tests`), `8.0.x` e `10.0.x` e executa `tests/run-characterization.ps1`, compilando `src/Softprime.Framework.All.sln` em `Release` com `-p:TreatWarningsAsErrors=true` e rodando todos os projetos `*.Tests.csproj` em `net48`, `net6.0`, `net8.0` e `net10.0`, com upload de relatórios TRX em `sdk-tests-<sha>` (retenção de 7 dias).
+   - **Job `packages` (`needs: [preflight, characterization]`):** executa `samples/validate-ci.ps1 -PackageOnly` (com `-p:TreatWarningsAsErrors=true`), `tests/verify-package-assets.ps1` (validando seleção de `net48` e `netstandard2.0` e carregamento explícito de `netstandard2.0`), empacota os `.nupkg` em `Release` com `-p:TreatWarningsAsErrors=true` em `artifacts/packages/` auditando ausência de pacotes de samples e publica o artefato `sdk-packages-<sha>` (retenção de 7 dias).
+
+2. **`.github/workflows/samples-ci.yml` (`Samples CI & Smoke Tests`):**
+   - **Gatilhos:** `pull_request` e `push` para `main` e `release/**` filtrados por `samples/**`, `src/**` e `.github/workflows/samples-ci.yml`, além de `workflow_dispatch`.
+   - **Job `samples-smoke-test`:** instala SDKs `8.0.x` e `10.0.x` e executa `samples/validate-ci.ps1`, validando todas as **15 combinações** de sample e runtime nos dois modos (`ProjectReference` e pacotes locais em feed/cache isolados) e auditando que os 8 samples (`01-Common` a `08-CompleteSample`) tenham `IsPackable=false` e não gerem `.nupkg`/`.snupkg`. Pacotes de validação e logs são arquivados em `samples-validation-<sha>` por 7 dias; não há publicação.
 
 | Situação | Ação / Comportamento do CI |
 |---|---|
 | **Abri um PR alterando apenas `.md` ou documentação** | O CI **não é acionado**, economizando tempo e recursos da esteira. |
-| **Adicionei ou renomeei um método público em `Domain` ou `DAL`** | O job `package-validation` falhará se houver quebra de API pública não documentada nos arquivos `PublicAPI.*.txt` ou na validação `EnablePackageValidation`. |
-| **Um teste `net48` falha, mas passa em `net10.0`** | O job `build-and-test` quebra a esteira, garantindo que a retrocompatibilidade com aplicações legadas não seja violada. |
-| **A compilação do sample falha após alteração no framework** | O job `samples-smoke-test` quebra o PR antes de qualquer merge, impedindo o apodrecimento dos exemplos de uso ([#21]). |
+| **Adicionei ou renomeei um método público em `Domain` ou `DAL`** | O job `packages` falhará se houver quebra de API pública não documentada nos arquivos `PublicAPI.*.txt` ou na validação `EnablePackageValidation`. |
+| **Um teste `net48` falha, mas passa em `net10.0`** | O job `characterization` quebra a esteira, garantindo que a retrocompatibilidade com aplicações legadas não seja violada. |
+| **A compilação do sample falha após alteração no framework** | Os jobs `packages` (`sdk-ci.yml`) e `samples-smoke-test` (`samples-ci.yml`) quebram o PR antes de qualquer merge ([#21]). |
 | **Por que a esteira roda 100% em Windows?** | Para garantir paridade exata com os servidores de produção (IIS e Windows Server) e suportar os alvos nativos `net48` sem falsos positivos de Linux. |
-| **Onde baixo os pacotes `.nupkg` gerados pelo meu PR?** | Na aba **Summary** da execução da Actions, no artefato `nuget-packages-<sha>` (disponível por 7 dias). |
+| **Onde baixo os pacotes `.nupkg` gerados pelo meu PR?** | Na aba **Summary** da execução da Actions, no artefato `sdk-packages-<sha>` (disponível por 7 dias). |
 | **O CI publicou os pacotes no NuGet automaticamente?** | **Não.** O CI nunca publica pacotes. Publicações são manuais via *workflow_dispatch* com aprovação formal de mantenedores ([#12]). |
 
 ---
