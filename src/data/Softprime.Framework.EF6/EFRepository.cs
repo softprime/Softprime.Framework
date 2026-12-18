@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Softprime.Framework.DAL.Entity;
 using Softprime.Framework.DAL.Repository;
@@ -13,7 +15,7 @@ namespace Softprime.Framework.EF6
     /// Repositório genérico de dados para EntityFramework Full (6.1.3)
     /// </summary>
     /// <typeparam name="T">Classe que define o tipo do repositório</typeparam>
-    public class EFRepository<T> : IRepository<T>
+    public class EFRepository<T> : IRepository<T>, IPagedRepository<T>
         where T : class, IEntity
     {
         protected DbContext Context = null;
@@ -67,6 +69,70 @@ namespace Softprime.Framework.EF6
             total = resetSet.Count();
 
             return resetSet.AsQueryable();
+        }
+
+        public PagedQueryResult<T> FindPaged(
+            Expression<Func<T, bool>> filter = null,
+            int index = 0,
+            int size = 50)
+        {
+            var normalizedIndex = index < 0 ? 0 : index;
+            var normalizedSize = size < 1 ? 1 : size;
+            var query = filter != null ? DbSet.Where(filter) : DbSet.AsQueryable();
+            var totalCount = query.Count();
+            var skipCount = normalizedIndex * normalizedSize;
+
+            if (totalCount == 0 || skipCount >= totalCount)
+                return new PagedQueryResult<T>(new List<T>(), normalizedIndex, normalizedSize, totalCount);
+
+            var pagedQuery = ApplyOrderingIfNeeded(query, skipCount);
+            var items = (skipCount == 0 ? pagedQuery.Take(normalizedSize) : pagedQuery.Skip(skipCount).Take(normalizedSize)).ToList();
+            return new PagedQueryResult<T>(items, normalizedIndex, normalizedSize, totalCount);
+        }
+
+        public async Task<PagedQueryResult<T>> FindPagedAsync(
+            Expression<Func<T, bool>> filter = null,
+            int index = 0,
+            int size = 50,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            var normalizedIndex = index < 0 ? 0 : index;
+            var normalizedSize = size < 1 ? 1 : size;
+            var query = filter != null ? DbSet.Where(filter) : DbSet.AsQueryable();
+            var totalCount = await query.CountAsync(cancellationToken).ConfigureAwait(false);
+            var skipCount = normalizedIndex * normalizedSize;
+
+            if (totalCount == 0 || skipCount >= totalCount)
+                return new PagedQueryResult<T>(new List<T>(), normalizedIndex, normalizedSize, totalCount);
+
+            var pagedQuery = ApplyOrderingIfNeeded(query, skipCount);
+            var items = await (skipCount == 0 ? pagedQuery.Take(normalizedSize) : pagedQuery.Skip(skipCount).Take(normalizedSize))
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            return new PagedQueryResult<T>(items, normalizedIndex, normalizedSize, totalCount);
+        }
+
+        private static IQueryable<T> ApplyOrderingIfNeeded(IQueryable<T> query, int skipCount)
+        {
+            if (skipCount == 0 || query is IOrderedQueryable<T>)
+                return query;
+
+            var idProperty = typeof(T).GetProperty("Id");
+            if (idProperty != null)
+            {
+                var parameter = Expression.Parameter(typeof(T), "e");
+                var propertyAccess = Expression.Property(parameter, idProperty);
+                var lambda = Expression.Lambda(propertyAccess, parameter);
+                var orderByCall = Expression.Call(
+                    typeof(Queryable),
+                    nameof(Queryable.OrderBy),
+                    new[] { typeof(T), idProperty.PropertyType },
+                    query.Expression,
+                    Expression.Quote(lambda));
+                return query.Provider.CreateQuery<T>(orderByCall);
+            }
+
+            return query.OrderBy(_ => 0);
         }
 
         /// <summary>

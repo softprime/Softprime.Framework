@@ -1,0 +1,2 @@
+Softprime.Framework.EF6.EFRepository<T>.FindPaged(System.Linq.Expressions.Expression<System.Func<T, bool>> filter = null, int index = 0, int size = 50) -> Softprime.Framework.DAL.Repository.PagedQueryResult<T>
+Softprime.Framework.EF6.EFRepository<T>.FindPagedAsync(System.Linq.Expressions.Expression<System.Func<T, bool>> filter = null, int index = 0, int size = 50, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Softprime.Framework.DAL.Repository.PagedQueryResult<T>>
