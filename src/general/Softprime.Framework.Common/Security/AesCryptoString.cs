@@ -2,6 +2,9 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+#if NET10_0_OR_GREATER
+using System.Buffers;
+#endif
 
 namespace Softprime.Framework.Common.Security
 {
@@ -48,6 +51,62 @@ namespace Softprime.Framework.Common.Security
             }
 
             byte[] masterKey = SecurityInternalHelpers.NormalizeKey(key, nameof(key));
+#if NET10_0_OR_GREATER
+            Span<byte> encKey = stackalloc byte[SecurityInternalHelpers.AesKeySizeBytes];
+            Span<byte> macKey = stackalloc byte[SecurityInternalHelpers.AesKeySizeBytes];
+            Span<byte> iv = stackalloc byte[SecurityInternalHelpers.AesBlockSizeBytes];
+
+            int maxPlainBytes = Encoding.UTF8.GetMaxByteCount(plainText.Length);
+            byte[] rentedPlain = maxPlainBytes <= 256 ? null : ArrayPool<byte>.Shared.Rent(maxPlainBytes);
+            Span<byte> plainBuffer = rentedPlain != null ? rentedPlain.AsSpan(0, maxPlainBytes) : stackalloc byte[maxPlainBytes];
+            byte[] rentedEnvelope = null;
+
+            try
+            {
+                SecurityInternalHelpers.DeriveAesSubkeys(masterKey.AsSpan(), encKey, macKey);
+                RandomNumberGenerator.Fill(iv);
+
+                int plainLength = Encoding.UTF8.GetBytes(plainText.AsSpan(), plainBuffer);
+                ReadOnlySpan<byte> plainSpan = plainBuffer.Slice(0, plainLength);
+
+                using (var aes = Aes.Create())
+                {
+                    if (aes == null)
+                    {
+                        throw new CryptographicException("Não foi possível instanciar o provedor AES.");
+                    }
+
+                    aes.Key = encKey.ToArray();
+                    int cipherLength = aes.GetCiphertextLengthCbc(plainLength, PaddingMode.PKCS7);
+                    int ivAndCipherLength = iv.Length + cipherLength;
+                    int totalLength = ivAndCipherLength + SecurityInternalHelpers.HmacSha256SizeBytes;
+
+                    rentedEnvelope = ArrayPool<byte>.Shared.Rent(totalLength);
+                    Span<byte> envelopeSpan = rentedEnvelope.AsSpan(0, totalLength);
+                    iv.CopyTo(envelopeSpan);
+
+                    aes.EncryptCbc(plainSpan, iv, envelopeSpan.Slice(iv.Length, cipherLength), PaddingMode.PKCS7);
+                    HMACSHA256.HashData(macKey, envelopeSpan.Slice(0, ivAndCipherLength), envelopeSpan.Slice(ivAndCipherLength, SecurityInternalHelpers.HmacSha256SizeBytes));
+
+                    return string.Concat(EnvelopePrefix, Convert.ToBase64String(envelopeSpan));
+                }
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(encKey);
+                CryptographicOperations.ZeroMemory(macKey);
+                CryptographicOperations.ZeroMemory(plainBuffer);
+                if (rentedPlain != null)
+                {
+                    ArrayPool<byte>.Shared.Return(rentedPlain);
+                }
+
+                if (rentedEnvelope != null)
+                {
+                    ArrayPool<byte>.Shared.Return(rentedEnvelope, clearArray: true);
+                }
+            }
+#else
             byte[] encKey = null;
             byte[] macKey = null;
 
@@ -97,6 +156,7 @@ namespace Softprime.Framework.Common.Security
                     Array.Clear(macKey, 0, macKey.Length);
                 }
             }
+#endif
         }
 
         /// <summary>
@@ -166,6 +226,51 @@ namespace Softprime.Framework.Common.Security
                 throw new CryptographicException("O tamanho do texto cifrado AES-256 é inválido.");
             }
 
+#if NET10_0_OR_GREATER
+            Span<byte> encKey = stackalloc byte[SecurityInternalHelpers.AesKeySizeBytes];
+            Span<byte> macKey = stackalloc byte[SecurityInternalHelpers.AesKeySizeBytes];
+            Span<byte> actualTag = stackalloc byte[SecurityInternalHelpers.HmacSha256SizeBytes];
+            byte[] rentedPlain = ArrayPool<byte>.Shared.Rent(cipherLength);
+
+            try
+            {
+                SecurityInternalHelpers.DeriveAesSubkeys(masterKey.AsSpan(), encKey, macKey);
+
+                ReadOnlySpan<byte> ivAndCipher = envelopeBytes.AsSpan(0, ivAndCipherLength);
+                ReadOnlySpan<byte> expectedTag = envelopeBytes.AsSpan(ivAndCipherLength, SecurityInternalHelpers.HmacSha256SizeBytes);
+                HMACSHA256.HashData(macKey, ivAndCipher, actualTag);
+
+                if (!CryptographicOperations.FixedTimeEquals(actualTag, expectedTag))
+                {
+                    throw new CryptographicException("Falha na verificação de integridade HMAC-SHA256 do payload.");
+                }
+
+                ReadOnlySpan<byte> ivSpan = envelopeBytes.AsSpan(0, SecurityInternalHelpers.AesBlockSizeBytes);
+                ReadOnlySpan<byte> cipherSpan = envelopeBytes.AsSpan(SecurityInternalHelpers.AesBlockSizeBytes, cipherLength);
+                using (var aes = Aes.Create())
+                {
+                    if (aes == null)
+                    {
+                        throw new CryptographicException("Não foi possível instanciar o provedor AES.");
+                    }
+
+                    aes.Key = encKey.ToArray();
+                    if (!aes.TryDecryptCbc(cipherSpan, ivSpan, rentedPlain.AsSpan(0, cipherLength), out int bytesWritten, PaddingMode.PKCS7))
+                    {
+                        throw new CryptographicException("Falha ao decifrar o payload AES-256.");
+                    }
+
+                    return Encoding.UTF8.GetString(rentedPlain.AsSpan(0, bytesWritten));
+                }
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(encKey);
+                CryptographicOperations.ZeroMemory(macKey);
+                CryptographicOperations.ZeroMemory(actualTag);
+                ArrayPool<byte>.Shared.Return(rentedPlain, clearArray: true);
+            }
+#else
             byte[] encKey = null;
             byte[] macKey = null;
 
@@ -215,6 +320,7 @@ namespace Softprime.Framework.Common.Security
                     Array.Clear(macKey, 0, macKey.Length);
                 }
             }
+#endif
         }
 
         /// <summary>

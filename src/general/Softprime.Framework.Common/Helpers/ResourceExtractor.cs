@@ -20,9 +20,7 @@ namespace Softprime.Framework.Common.Helpers
                 using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName))
                 using (var fs = new FileStream(filename, FileMode.Create))
                 {
-                    var b = new byte[s.Length];
-                    s.Read(b, 0, b.Length);
-                    fs.Write(b, 0, b.Length);
+                    s.CopyTo(fs);
                 }
         }
         #endregion
@@ -58,9 +56,7 @@ namespace Softprime.Framework.Common.Helpers
                 using (var s = assembly.GetManifestResourceStream(resourceName))
                 using (var fs = new FileStream(filename, FileMode.Create))
                 {
-                    var b = new byte[s.Length];
-                    s.Read(b, 0, b.Length);
-                    fs.Write(b, 0, b.Length);
+                    s.CopyTo(fs);
                 }
         }
         #endregion

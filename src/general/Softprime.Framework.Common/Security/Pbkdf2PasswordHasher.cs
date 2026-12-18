@@ -213,6 +213,11 @@ namespace Softprime.Framework.Common.Security
             byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
             try
             {
+#if NET10_0_OR_GREATER
+                var derived = new byte[keyLength];
+                Rfc2898DeriveBytes.Pbkdf2(passwordBytes, salt, derived, iterations, HashAlgorithmName.SHA256);
+                return derived;
+#else
                 using (var hmac = new HMACSHA256(passwordBytes))
                 {
                     const int hashSize = 32;
@@ -248,6 +253,7 @@ namespace Softprime.Framework.Common.Security
 
                     return derived;
                 }
+#endif
             }
             finally
             {

@@ -1,4 +1,4 @@
-
+﻿
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$RunDirectory)
 
@@ -40,6 +40,8 @@ try {
             $assetFramework = 'netstandard2.0'
             if ($framework -eq 'net48') {
                 $assetFramework = if ($package -in $net48Assets) { 'net48' } else { 'netstandard2.0' }
+            } elseif ($framework -eq 'net10.0' -and $package -eq 'Common') {
+                $assetFramework = 'net10.0'
             }
             $expected = "lib/$assetFramework/$name.dll"
             foreach ($kind in 'compile', 'runtime') {

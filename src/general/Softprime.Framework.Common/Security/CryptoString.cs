@@ -14,33 +14,39 @@ namespace Softprime.Framework.Common.Security
 
         public static string Encrypt(string phrase)
         {
-            var des = new DESCryptoServiceProvider();
-            var ms = new MemoryStream();
+            using (var des = DES.Create())
+            using (var ms = new MemoryStream())
+            {
+                var input = Encoding.UTF8.GetBytes(phrase);
+                _chave = Encoding.UTF8.GetBytes(ChaveCriptografia.Substring(0, 8));
 
-            var input = Encoding.UTF8.GetBytes(phrase);
-            _chave = Encoding.UTF8.GetBytes(ChaveCriptografia.Substring(0, 8));
+                using (var cs = new CryptoStream(ms, des.CreateEncryptor(_chave, Iv), CryptoStreamMode.Write))
+                {
+                    cs.Write(input, 0, input.Length);
+                    cs.FlushFinalBlock();
+                }
 
-            var cs = new CryptoStream(ms, des.CreateEncryptor(_chave, Iv), CryptoStreamMode.Write);
-            cs.Write(input, 0, input.Length);
-            cs.FlushFinalBlock();
-
-            return Convert.ToBase64String(ms.ToArray());
+                return Convert.ToBase64String(ms.ToArray());
+            }
         }
 
         public static string Decrypt(string phrase)
         {
-            var des = new DESCryptoServiceProvider();
-            var ms = new MemoryStream();
+            using (var des = DES.Create())
+            using (var ms = new MemoryStream())
+            {
+                byte[] input = Convert.FromBase64String(phrase.Replace(" ", "+"));
 
-            byte[] input = Convert.FromBase64String(phrase.Replace(" ", "+"));
+                _chave = Encoding.UTF8.GetBytes(ChaveCriptografia.Substring(0, 8));
 
-            _chave = Encoding.UTF8.GetBytes(ChaveCriptografia.Substring(0, 8));
+                using (var cs = new CryptoStream(ms, des.CreateDecryptor(_chave, Iv), CryptoStreamMode.Write))
+                {
+                    cs.Write(input, 0, input.Length);
+                    cs.FlushFinalBlock();
+                }
 
-            var cs = new CryptoStream(ms, des.CreateDecryptor(_chave, Iv), CryptoStreamMode.Write);
-            cs.Write(input, 0, input.Length);
-            cs.FlushFinalBlock();
-
-            return Encoding.UTF8.GetString(ms.ToArray());
+                return Encoding.UTF8.GetString(ms.ToArray());
+            }
         }
     }
 }
