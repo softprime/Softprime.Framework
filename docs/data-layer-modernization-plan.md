@@ -224,6 +224,7 @@ graph LR
 - **Risco & Decisão de Governança:**
   - O parâmetro `out total` calcula o total de itens **retornados na página atual** (máximo `size`), e não a quantidade total de registros da tabela que atendem ao filtro.
   - **Decisão:** Conforme aprovado nas issues [#11] e [#7], **não alterar esse comportamento na linha legada 2.0.0**, pois sistemas em produção podem estar adaptados a esse cálculo.
+  - **Contrato Aditivo no `DAL` (`IPagedRepository<T>` / `PagedQueryResult<T>`):** Para permitir paginação com `TotalCount` global sem quebra binária na linha `2.x`/`3.0.x`, `Softprime.Framework.DAL` expõe `IPagedRepository<T>` (`FindPaged` e `FindPagedAsync`), implementado de forma retrocompatível em `EF6` (`EFRepository<T>`) e `NH` (`NHRepository<T>`). A eventual correção direta ou remoção da assinatura legada `IRepository<T>.Find(..., out total, ...)` permanece reservada para uma próxima `MAJOR` (`4.0.0`).
   - **Evolução no EFCore10:** Introduzir uma nova sobrecarga assíncrona moderna e limpa:
     ```csharp
     Task<PagedResult<T>> FindPagedAsync(Expression<Func<T, bool>> filter, int index = 0, int size = 50, CancellationToken cancellationToken = default);

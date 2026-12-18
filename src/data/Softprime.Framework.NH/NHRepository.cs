@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Softprime.Framework.DAL.Entity;
 using Softprime.Framework.DAL.Repository;
@@ -9,7 +11,7 @@ using NHibernate.Linq;
 
 namespace Softprime.Framework.NH
 {
-    public class NHRepository<T> : IRepository<T> where T : class, IEntity
+    public class NHRepository<T> : IRepository<T>, IPagedRepository<T> where T : class, IEntity
     {
         public ISession Session { get; }
 
@@ -43,6 +45,45 @@ namespace Softprime.Framework.NH
             total = resetSet.Count();
 
             return resetSet.AsQueryable();
+        }
+
+        public PagedQueryResult<T> FindPaged(
+            Expression<Func<T, bool>> filter = null,
+            int index = 0,
+            int size = 50)
+        {
+            var normalizedIndex = index < 0 ? 0 : index;
+            var normalizedSize = size < 1 ? 1 : size;
+            var query = filter != null ? All().Where(filter) : All();
+            var totalCount = query.Count();
+            var skipCount = normalizedIndex * normalizedSize;
+
+            if (totalCount == 0 || skipCount >= totalCount)
+                return new PagedQueryResult<T>(new List<T>(), normalizedIndex, normalizedSize, totalCount);
+
+            var items = (skipCount == 0 ? query.Take(normalizedSize) : query.Skip(skipCount).Take(normalizedSize)).ToList();
+            return new PagedQueryResult<T>(items, normalizedIndex, normalizedSize, totalCount);
+        }
+
+        public async Task<PagedQueryResult<T>> FindPagedAsync(
+            Expression<Func<T, bool>> filter = null,
+            int index = 0,
+            int size = 50,
+            CancellationToken cancellationToken = default(CancellationToken))
+        {
+            var normalizedIndex = index < 0 ? 0 : index;
+            var normalizedSize = size < 1 ? 1 : size;
+            var query = filter != null ? All().Where(filter) : All();
+            var totalCount = await query.CountAsync(cancellationToken).ConfigureAwait(false);
+            var skipCount = normalizedIndex * normalizedSize;
+
+            if (totalCount == 0 || skipCount >= totalCount)
+                return new PagedQueryResult<T>(new List<T>(), normalizedIndex, normalizedSize, totalCount);
+
+            var items = await (skipCount == 0 ? query.Take(normalizedSize) : query.Skip(skipCount).Take(normalizedSize))
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            return new PagedQueryResult<T>(items, normalizedIndex, normalizedSize, totalCount);
         }
 
         public T Get(Expression<Func<T, bool>> predicate)

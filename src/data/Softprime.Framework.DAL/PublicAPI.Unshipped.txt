@@ -1,0 +1,12 @@
+Softprime.Framework.DAL.Repository.IPagedRepository<T>
+Softprime.Framework.DAL.Repository.IPagedRepository<T>.FindPaged(System.Linq.Expressions.Expression<System.Func<T, bool>> filter = null, int index = 0, int size = 50) -> Softprime.Framework.DAL.Repository.PagedQueryResult<T>
+Softprime.Framework.DAL.Repository.IPagedRepository<T>.FindPagedAsync(System.Linq.Expressions.Expression<System.Func<T, bool>> filter = null, int index = 0, int size = 50, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Softprime.Framework.DAL.Repository.PagedQueryResult<T>>
+Softprime.Framework.DAL.Repository.PagedQueryResult<T>
+Softprime.Framework.DAL.Repository.PagedQueryResult<T>.HasNextPage.get -> bool
+Softprime.Framework.DAL.Repository.PagedQueryResult<T>.HasPreviousPage.get -> bool
+Softprime.Framework.DAL.Repository.PagedQueryResult<T>.Items.get -> System.Collections.Generic.IReadOnlyList<T>
+Softprime.Framework.DAL.Repository.PagedQueryResult<T>.PagedQueryResult(System.Collections.Generic.IReadOnlyList<T> items, int pageIndex, int pageSize, int totalCount) -> void
+Softprime.Framework.DAL.Repository.PagedQueryResult<T>.PageIndex.get -> int
+Softprime.Framework.DAL.Repository.PagedQueryResult<T>.PageSize.get -> int
+Softprime.Framework.DAL.Repository.PagedQueryResult<T>.TotalCount.get -> int
+Softprime.Framework.DAL.Repository.PagedQueryResult<T>.TotalPages.get -> int
