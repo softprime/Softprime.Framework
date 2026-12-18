@@ -1,4 +1,5 @@
-﻿using Softprime.Framework.Api.Dto;
+using System.Net.Http;
+using Softprime.Framework.Api.Dto;
 
 namespace Softprime.Framework.Api.Client
 {
@@ -22,6 +23,11 @@ namespace Softprime.Framework.Api.Client
 
         public ApiClientTyped(string uriService, string baseUrl, string apiKey, string tenantKey)
            : base(uriService, baseUrl, apiKey, tenantKey)
+        {
+        }
+
+        public ApiClientTyped(HttpClient client, string uriService, string apiKey = null, string tenantKey = null, IApiClientSerializer serializer = null)
+            : base(client, uriService, apiKey, tenantKey, serializer)
         {
         }
     }

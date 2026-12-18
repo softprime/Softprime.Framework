@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
     <Description>Biblioteca de funções para Cliente Api do Framework da Softprime</Description>
     <PackageValidationBaselineVersion>2.0.0</PackageValidationBaselineVersion>
   </PropertyGroup>
@@ -23,6 +23,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Softprime.Framework.Api.Dto\Softprime.Framework.Api.Dto.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <AdditionalFiles Include="PublicAPI\net10.0\PublicAPI.Shipped.txt" Condition="Exists('PublicAPI\net10.0\PublicAPI.Shipped.txt')" />
+    <AdditionalFiles Include="PublicAPI\net10.0\PublicAPI.Unshipped.txt" Condition="Exists('PublicAPI\net10.0\PublicAPI.Unshipped.txt')" />
   </ItemGroup>
 
 </Project>

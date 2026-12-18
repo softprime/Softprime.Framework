@@ -11,6 +11,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Softprime.Framework.Api.Dto.Default;
@@ -262,6 +263,57 @@ namespace Softprime.Framework.Api.Client.Tests
 
             var error = await Assert.ThrowsAsync<TaskCanceledException>(() => pending);
             (error.InnerException is TimeoutException).Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task InjectedHttpClient_ViaIHttpClientFactory_PreservesConfigurationAndAvoidsDuplicateHeaders()
+        {
+            await using var endpoint = await Endpoint.StartAsync("""{"Id":99,"Name":"factory-item","Status":2}""");
+            var services = new ServiceCollection();
+            services.AddHttpClient("softprime-api", http =>
+            {
+                http.BaseAddress = new Uri(endpoint.BaseUrl);
+                http.Timeout = TimeSpan.FromSeconds(45);
+                http.DefaultRequestHeaders.Add("ApiKey", "stale-key");
+            });
+
+            await using var provider = services.BuildServiceProvider();
+            var factory = provider.GetRequiredService<IHttpClientFactory>();
+            var httpClient = factory.CreateClient("softprime-api");
+
+            var client = new ApiClient<ClientItem, int>(httpClient, "items", apiKey: "fresh-key", tenantKey: "tenant-sp");
+            var item = await client.Get(99);
+            var request = await endpoint.Request;
+
+            client.Client.Should().BeSameAs(httpClient);
+            client.Client.Timeout.Should().Be(TimeSpan.FromSeconds(45));
+            request.Method.Should().Be("GET");
+            request.Target.Should().Be("/base/items/99");
+            request.ApiKey.Should().Be("fresh-key");
+            request.TenantKey.Should().Be("tenant-sp");
+            item.Id.Should().Be(99);
+            item.Name.Should().Be("factory-item");
+        }
+
+        [Fact]
+        public async Task SystemTextJsonSerializer_RoundtripsPostAndGetOnNet10()
+        {
+            await using var endpoint = await Endpoint.StartAsync("""{"id":7,"name":"stj-item","status":2}""", StatusCodes.Status201Created);
+            using var httpClient = new HttpClient { BaseAddress = new Uri(endpoint.BaseUrl) };
+            var serializer = new SystemTextJsonApiClientSerializer();
+            var client = new ApiClientTyped<ClientItem, int>(httpClient, "items", "stj-key", "stj-tenant", serializer);
+
+            var created = await client.Post(new ClientItem { Id = 1, Name = "enviar", Note = null, Status = ItemStatus.Active });
+            var request = await endpoint.Request;
+
+            request.Method.Should().Be("POST");
+            request.ContentType.Should().Be("application/json");
+            request.ApiKey.Should().Be("stj-key");
+            request.TenantKey.Should().Be("stj-tenant");
+            request.Body.Should().NotContain("\"Note\":null");
+            created.Id.Should().Be(7);
+            created.Name.Should().Be("stj-item");
+            created.Status.Should().Be(ItemStatus.Active);
         }
 
         private static async Task WaitForRequestAbortAsync(HttpContext context)
