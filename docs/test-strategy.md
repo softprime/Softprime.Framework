@@ -205,7 +205,7 @@ Seleção inicial por risco, sem alegar frequência de uso ainda desconhecida no
 - Planejar SQL Server e Oracle nas combinações efetivamente utilizadas pelos consumidores. Registrar ORM/provider/versões/runtime de cada combinação; compatibilidade e disponibilidade da infraestrutura permanecem a confirmar na implementação e no inventário #10.
 - Usar instâncias destinadas a testes, com conexão configurável, dados sintéticos e banco ou schema exclusivo por execução. Preparar e limpar apenas os recursos dessa execução, sem compartilhar estado mutável entre testes paralelos.
 - Verificar CRUD, paginação, tradução de consultas, commit e rollback em cada combinação aplicável. Um resultado obtido em SQL Server não representa validação em Oracle, e vice-versa.
-- Falta de infraestrutura ou provider compatível deve ser registrada como bloqueador ou cenário não executado, sem declarar cobertura atingida.
+- Falta de infraestrutura ou provider compatível deve ser registrada como bloqueador ou cenário não executado, sem declarar cobertura atingida. Em jobs de integração dedicados (`.github/workflows/relational-ci.yml`), definir `SOFTPRIME_TEST_REQUIRE_SQLSERVER=true` e/ou `SOFTPRIME_TEST_REQUIRE_ORACLE=true` para proibir skips silenciosos quando o provedor esperado estiver ausente.
 
 ---
 

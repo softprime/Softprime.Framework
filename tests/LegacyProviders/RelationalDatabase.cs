@@ -30,7 +30,9 @@ namespace Softprime.Framework.Tests.LegacyProviders
     {
         private const string OracleConnectionVariable = "SOFTPRIME_TEST_ORACLE_CONNECTION";
         private const string OracleSchemaVariable = "SOFTPRIME_TEST_ORACLE_SCHEMA";
+        private const string OracleRequireVariable = "SOFTPRIME_TEST_REQUIRE_ORACLE";
         private const string SqlServerConnectionVariable = "SOFTPRIME_TEST_SQLSERVER_CONNECTION";
+        private const string SqlServerRequireVariable = "SOFTPRIME_TEST_REQUIRE_SQLSERVER";
         private const string LocalDbInstanceVariable = "SOFTPRIME_TEST_LOCALDB_INSTANCE";
         private const string LocalDbRegistryKey = @"SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions";
 
@@ -169,11 +171,17 @@ namespace Softprime.Framework.Tests.LegacyProviders
         {
             if (provider == Provider.Oracle)
             {
+                if (IsFlagEnabled(OracleRequireVariable))
+                    return null;
+
                 return string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(OracleConnectionVariable))
                     && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(OracleSchemaVariable))
                     ? $"Oracle requires {OracleConnectionVariable} and {OracleSchemaVariable} for a dedicated test schema."
                     : null;
             }
+
+            if (IsFlagEnabled(SqlServerRequireVariable))
+                return null;
 
             if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(SqlServerConnectionVariable))
                 || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(LocalDbInstanceVariable)))
@@ -190,6 +198,13 @@ namespace Softprime.Framework.Tests.LegacyProviders
             }
 
             return $"SQL Server Express LocalDB is not installed (or set {SqlServerConnectionVariable}).";
+        }
+
+        private static bool IsFlagEnabled(string variableName)
+        {
+            var value = Environment.GetEnvironmentVariable(variableName);
+            return string.Equals(value, "true", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(value, "1", StringComparison.Ordinal);
         }
 
         private static void Execute(DbConnection connection, string sql)
