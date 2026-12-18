@@ -1,0 +1,11 @@
+Softprime.Framework.Api.Client.ApiClient<T, TId>.ApiClient(System.Net.Http.HttpClient client, string uriService, string apiKey = null, string tenantKey = null, Softprime.Framework.Api.Client.IApiClientSerializer serializer = null) -> void
+Softprime.Framework.Api.Client.ApiClientBase.ApiClientBase(System.Net.Http.HttpClient client, string uriService, string apiKey = null, string tenantKey = null, Softprime.Framework.Api.Client.IApiClientSerializer serializer = null) -> void
+Softprime.Framework.Api.Client.ApiClientTyped<T, TId>.ApiClientTyped(System.Net.Http.HttpClient client, string uriService, string apiKey = null, string tenantKey = null, Softprime.Framework.Api.Client.IApiClientSerializer serializer = null) -> void
+Softprime.Framework.Api.Client.IApiClientSerializer
+Softprime.Framework.Api.Client.IApiClientSerializer.CreateJsonContent<TModel>(TModel model) -> System.Net.Http.HttpContent
+Softprime.Framework.Api.Client.IApiClientSerializer.DeserializeAsync<TResult>(System.Net.Http.HttpContent content) -> System.Threading.Tasks.Task<TResult>
+Softprime.Framework.Api.Client.NewtonsoftApiClientSerializer
+Softprime.Framework.Api.Client.NewtonsoftApiClientSerializer.CreateJsonContent<TModel>(TModel model) -> System.Net.Http.HttpContent
+Softprime.Framework.Api.Client.NewtonsoftApiClientSerializer.DeserializeAsync<TResult>(System.Net.Http.HttpContent content) -> System.Threading.Tasks.Task<TResult>
+Softprime.Framework.Api.Client.NewtonsoftApiClientSerializer.NewtonsoftApiClientSerializer() -> void
+static Softprime.Framework.Api.Client.NewtonsoftApiClientSerializer.Instance.get -> Softprime.Framework.Api.Client.NewtonsoftApiClientSerializer

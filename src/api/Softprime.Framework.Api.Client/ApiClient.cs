@@ -1,9 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Threading.Tasks;
-using Softprime.Framework.Api.Client.Helpers;
 using Softprime.Framework.Api.Dto;
 using Softprime.Framework.Api.Dto.Default;
 
@@ -31,6 +29,11 @@ namespace Softprime.Framework.Api.Client
         {
         }
 
+        public ApiClient(HttpClient client, string uriService, string apiKey = null, string tenantKey = null, IApiClientSerializer serializer = null)
+            : base(client, uriService, apiKey, tenantKey, serializer)
+        {
+        }
+
         /// <inheritdoc />
         /// <summary>
         /// Retorma um IEnumerable do objeto tipado
@@ -38,7 +41,7 @@ namespace Softprime.Framework.Api.Client
         /// <returns>IEnumerable</returns>
         public async Task<IEnumerable<T>> Get()
         {
-            return await Result<IEnumerable<T>>(await Client.GetAsync(UriService));
+            return await Result<IEnumerable<T>>(await Client.GetAsync(UriService).ConfigureAwait(false)).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -49,7 +52,7 @@ namespace Softprime.Framework.Api.Client
         /// <returns></returns>
         public async Task<IPagedResult<T>> Get(int page, int size)
         {
-            return await Result<PagedResultDto<T>>(await Client.GetAsync($"{UriService}?page={(page < 0 ? 0 : page)}&size={(size < 1 ? 1 : size)}"));
+            return await Result<PagedResultDto<T>>(await Client.GetAsync($"{UriService}?page={(page < 0 ? 0 : page)}&size={(size < 1 ? 1 : size)}").ConfigureAwait(false)).ConfigureAwait(false);
         }
 
         /// <inheritdoc />
@@ -60,7 +63,7 @@ namespace Softprime.Framework.Api.Client
         /// <returns>Objeto</returns>
         public async Task<T> Get(TId id)
         {
-            return await Result<T>(await Client.GetAsync($"{UriService}/{id}"));
+            return await Result<T>(await Client.GetAsync($"{UriService}/{id}").ConfigureAwait(false)).ConfigureAwait(false);
         }
 
         /// <inheritdoc />
@@ -71,7 +74,10 @@ namespace Softprime.Framework.Api.Client
         /// <returns>Objeto</returns>
         public async Task<T> Post(T obj)
         {
-            return await Result<T>(await Client.PostAsJsonAsync($"{UriService}", obj));
+            using (var content = CreateJsonContent(obj))
+            {
+                return await Result<T>(await Client.PostAsync($"{UriService}", content).ConfigureAwait(false)).ConfigureAwait(false);
+            }
         }
 
         /// <summary>
@@ -81,7 +87,10 @@ namespace Softprime.Framework.Api.Client
         /// <returns>Objeto</returns>
         public async Task<T> Put(T obj)
         {
-            return await Result<T>(await Client.PutAsJsonAsync($"{UriService}/{obj.Id}", obj));
+            using (var content = CreateJsonContent(obj))
+            {
+                return await Result<T>(await Client.PutAsync($"{UriService}/{obj.Id}", content).ConfigureAwait(false)).ConfigureAwait(false);
+            }
         }
 
         /// <summary>
@@ -91,10 +100,10 @@ namespace Softprime.Framework.Api.Client
         /// <returns>StatusCode da operação</returns>
         public async Task Delete(TId id)
         {
-            var response = await Client.DeleteAsync($"{UriService}/{id}");
+            var response = await Client.DeleteAsync($"{UriService}/{id}").ConfigureAwait(false);
 
             if (!response.IsSuccessStatusCode)
-                throw new ApiException(await response.Content.ReadAsStringAsync());
+                throw new ApiException(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
         }
     }
 }

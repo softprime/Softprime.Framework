@@ -1,0 +1,5 @@
+Softprime.Framework.Api.Client.SystemTextJsonApiClientSerializer
+Softprime.Framework.Api.Client.SystemTextJsonApiClientSerializer.CreateJsonContent<TModel>(TModel model) -> System.Net.Http.HttpContent
+Softprime.Framework.Api.Client.SystemTextJsonApiClientSerializer.DeserializeAsync<TResult>(System.Net.Http.HttpContent content) -> System.Threading.Tasks.Task<TResult>
+Softprime.Framework.Api.Client.SystemTextJsonApiClientSerializer.SystemTextJsonApiClientSerializer() -> void
+Softprime.Framework.Api.Client.SystemTextJsonApiClientSerializer.SystemTextJsonApiClientSerializer(System.Text.Json.JsonSerializerOptions options) -> void
