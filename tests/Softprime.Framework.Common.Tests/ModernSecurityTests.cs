@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text;
 using FluentAssertions;
@@ -301,6 +303,20 @@ namespace Softprime.Framework.Common.Tests
             }
 
             generated.Count.Should().Be(100);
+        }
+
+        [Fact]
+        public void TargetSlice_MatchesExpectedTargetFramework()
+        {
+            var tfm = typeof(AesCryptoString).Assembly
+                .GetCustomAttribute<TargetFrameworkAttribute>()?
+                .FrameworkName;
+
+#if NET10_0_OR_GREATER
+            tfm.Should().Be(".NETCoreApp,Version=v10.0");
+#else
+            tfm.Should().Be(".NETStandard,Version=v2.0");
+#endif
         }
 
         private sealed class TemporaryDirectory : IDisposable

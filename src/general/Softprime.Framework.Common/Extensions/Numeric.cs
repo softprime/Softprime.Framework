@@ -110,9 +110,18 @@ namespace Softprime.Framework.Common.Extensions
         /// <returns></returns>
         public static int Random(int high)
         {
+#if NET10_0_OR_GREATER
+            Span<byte> random = stackalloc byte[4];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(random);
+            int randomNumber = BitConverter.ToInt32(random);
+#else
             var random = new Byte[4];
-            new RNGCryptoServiceProvider().GetBytes(random);
+            using (var rng = new RNGCryptoServiceProvider())
+            {
+                rng.GetBytes(random);
+            }
             int randomNumber = BitConverter.ToInt32(random, 0);
+#endif
 
             return Math.Abs(randomNumber % high);
         }

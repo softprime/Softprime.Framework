@@ -70,7 +70,9 @@ namespace Softprime.Framework.Common.Extensions
         public static string ReadWebPage(string url)
         {
             string webPage = null;
+#pragma warning disable SYSLIB0014 // Método legado preservado para compatibilidade de contrato WebRequest
             var request = WebRequest.Create(url);
+#pragma warning restore SYSLIB0014
             // ReSharper disable PossibleNullReferenceException
             using (Stream stream = request.GetResponse().GetResponseStream())
                 // ReSharper restore PossibleNullReferenceException

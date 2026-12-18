@@ -22,13 +22,19 @@ namespace Softprime.Framework.PackageSmoke
         {
             Console.WriteLine($"[RUNTIME] {typeof(Program).Assembly.GetCustomAttribute<TargetFrameworkAttribute>().FrameworkName}; CLR {Environment.Version}");
 #if NET48
+            const string commonFramework = ".NETStandard,Version=v2.0";
             const string sharedFramework = ".NETStandard,Version=v2.0";
             const string domainFramework = ".NETFramework,Version=v4.8";
+#elif NET10_0_OR_GREATER
+            const string commonFramework = ".NETCoreApp,Version=v10.0";
+            const string sharedFramework = ".NETStandard,Version=v2.0";
+            const string domainFramework = sharedFramework;
 #else
+            const string commonFramework = ".NETStandard,Version=v2.0";
             const string sharedFramework = ".NETStandard,Version=v2.0";
             const string domainFramework = sharedFramework;
 #endif
-            CheckAsset(typeof(Strings).Assembly, sharedFramework);
+            CheckAsset(typeof(Strings).Assembly, commonFramework);
             CheckAsset(typeof(PagedResultDto<>).Assembly, sharedFramework);
             CheckAsset(typeof(Entity).Assembly, domainFramework);
             CheckAsset(typeof(IEntity).Assembly, domainFramework);

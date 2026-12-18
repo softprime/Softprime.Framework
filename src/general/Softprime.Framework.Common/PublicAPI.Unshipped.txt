@@ -34,4 +34,3 @@ static Softprime.Framework.Common.Security.AesCryptoString.Encrypt(string plainT
 static Softprime.Framework.Common.Security.AesCryptoString.Encrypt(string plainText, string key) -> string
 static Softprime.Framework.Common.Security.AesCryptoString.GenerateKey() -> byte[]
 static Softprime.Framework.Common.Security.AesCryptoString.IsModernPayload(string payload) -> bool
-static Softprime.Framework.Common.Security.CryptoFile.ZeroMemory(System.IntPtr destination, int length) -> bool

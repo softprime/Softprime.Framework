@@ -30,14 +30,16 @@ namespace Softprime.Framework.Common.Security
     {
         public static string ComputeMd5HashFromFile(Stream file)
         {
-            MD5 md5 = new MD5CryptoServiceProvider();
-            var retVal = md5.ComputeHash(file);
-            file.Close();
+            using (var md5 = MD5.Create())
+            {
+                var retVal = md5.ComputeHash(file);
+                file.Close();
 
-            var sb = new StringBuilder();
-            for (var i = 0; i < retVal.Length; i++)
-                sb.Append(retVal[i].ToString("x2"));
-            return sb.ToString();
+                var sb = new StringBuilder();
+                for (var i = 0; i < retVal.Length; i++)
+                    sb.Append(retVal[i].ToString("x2"));
+                return sb.ToString();
+            }
         }
 
         public static bool VerifyMd5HashFromFile(Stream file, string hashKey)
@@ -87,11 +89,11 @@ namespace Softprime.Framework.Common.Security
                 // Allocate a byte array, which will hold the salt.
                 saltBytes = new byte[saltSize];
 
-                // Initialize a random number generator.
-                var rng = new RNGCryptoServiceProvider();
-
-                // Fill the salt with cryptographically strong byte values.
-                rng.GetNonZeroBytes(saltBytes);
+                using (var rng = RandomNumberGenerator.Create())
+                {
+                    // Fill the salt with cryptographically strong byte values.
+                    rng.GetNonZeroBytes(saltBytes);
+                }
             }
 
             // Convert plain text into a byte array.
@@ -118,23 +120,23 @@ namespace Softprime.Framework.Common.Security
             switch (hashAlgorithm)
             {
                 case HashAlgorithmType.Sha1:
-                    hash = new SHA1Managed();
+                    hash = SHA1.Create();
                     break;
 
                 case HashAlgorithmType.Sha256:
-                    hash = new SHA256Managed();
+                    hash = SHA256.Create();
                     break;
 
                 case HashAlgorithmType.Sha384:
-                    hash = new SHA384Managed();
+                    hash = SHA384.Create();
                     break;
 
                 case HashAlgorithmType.Sha512:
-                    hash = new SHA512Managed();
+                    hash = SHA512.Create();
                     break;
 
                 default:
-                    hash = new MD5CryptoServiceProvider();
+                    hash = MD5.Create();
                     break;
             }
 
