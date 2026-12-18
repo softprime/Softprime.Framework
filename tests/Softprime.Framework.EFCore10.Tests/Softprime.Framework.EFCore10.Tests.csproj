@@ -9,15 +9,19 @@
 
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <EFCoreVersion>10.0.15</EFCoreVersion>
+    <OracleEFCoreVersion>10.23.26400</OracleEFCoreVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
     <EFCoreVersion>8.0.34</EFCoreVersion>
+    <OracleEFCoreVersion>8.23.26400</OracleEFCoreVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="FluentAssertions" Version="7.2.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="$(EFCoreVersion)" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(EFCoreVersion)" />
+    <PackageReference Include="Oracle.EntityFrameworkCore" Version="$(OracleEFCoreVersion)" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />

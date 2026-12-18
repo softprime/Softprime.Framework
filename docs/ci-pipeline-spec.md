@@ -457,6 +457,10 @@ A esteira real no GitHub Actions está dividida em dois workflows 100% Windows (
    - **Gatilhos:** `pull_request` e `push` para `main` e `release/**` filtrados por `samples/**`, `src/**` e `.github/workflows/samples-ci.yml`, além de `workflow_dispatch`.
    - **Job `samples-smoke-test`:** instala SDKs `8.0.x` e `10.0.x` e executa `samples/validate-ci.ps1`, validando todas as **15 combinações** de sample e runtime nos dois modos (`ProjectReference` e pacotes locais em feed/cache isolados) e auditando que os 8 samples (`01-Common` a `08-CompleteSample`) tenham `IsPackable=false` e não gerem `.nupkg`/`.snupkg`. Pacotes de validação e logs são arquivados em `samples-validation-<sha>` por 7 dias; não há publicação.
 
+3. **`.github/workflows/relational-ci.yml` (`Relational DB Integration Tests`):**
+   - **Gatilhos:** `pull_request` e `push` em `src/data/**`, projetos relacionais de teste e `.github/workflows/relational-ci.yml`, execução semanal agendada e `workflow_dispatch`.
+   - **Jobs:** `sqlserver-windows` (LocalDB em `windows-latest` para `EF6.Tests`, `NH.Tests` e `EFCore10.Tests`), `sqlserver-oracle-linux` (containers SQL Server 2022 e Oracle Free em `ubuntu-latest` para `EFCore10.Tests`) e `oracle-legacy-windows` (condicionado à variável `ORACLE_WINDOWS_CI_ENABLED` e secret `SOFTPRIME_TEST_ORACLE_CONNECTION`), todos com `SOFTPRIME_TEST_REQUIRE_*='true'` para evitar skips silenciosos.
+
 | Situação | Ação / Comportamento do CI |
 |---|---|
 | **Abri um PR alterando apenas `.md` ou documentação** | O CI **não é acionado**, economizando tempo e recursos da esteira. |

@@ -1,0 +1,188 @@
+name: Relational DB Integration Tests (SQL Server & Oracle)
+
+on:
+  pull_request:
+    branches: [main, 'release/**']
+    paths:
+      - 'src/data/**'
+      - 'tests/LegacyProviders/**'
+      - 'tests/Softprime.Framework.EF6.Tests/**'
+      - 'tests/Softprime.Framework.NH.Tests/**'
+      - 'tests/Softprime.Framework.EFCore10.Tests/**'
+      - '.github/workflows/relational-ci.yml'
+  push:
+    branches: [main, 'release/**']
+    paths:
+      - 'src/data/**'
+      - 'tests/LegacyProviders/**'
+      - 'tests/Softprime.Framework.EF6.Tests/**'
+      - 'tests/Softprime.Framework.NH.Tests/**'
+      - 'tests/Softprime.Framework.EFCore10.Tests/**'
+      - '.github/workflows/relational-ci.yml'
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: none
+
+concurrency:
+  group: relational-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  sqlserver-windows:
+    name: SQL Server LocalDB (EF6, NHibernate net48 & EFCore10)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: NuGet Cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: windows-relational-nuget-${{ hashFiles('src/**/*.csproj', 'src/Directory.Build.props', 'tests/**/*.csproj') }}
+          restore-keys: |
+            windows-relational-nuget-
+
+      - name: Start SQL Server Express LocalDB
+        run: |
+          sqllocaldb create MSSQLLocalDB -s
+          sqllocaldb info MSSQLLocalDB
+
+      - name: Run EF6, NH and EFCore10 SQL Server relational tests
+        env:
+          SOFTPRIME_TEST_LOCALDB_INSTANCE: MSSQLLocalDB
+          SOFTPRIME_TEST_REQUIRE_SQLSERVER: 'true'
+        run: |
+          dotnet test tests/Softprime.Framework.EF6.Tests/Softprime.Framework.EF6.Tests.csproj -c Release -f net48 `
+            --filter "FullyQualifiedName~RelationalRepositoryTests&FullyQualifiedName~SqlServer" `
+            -- RunConfiguration.TreatNoTestsAsError=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          dotnet test tests/Softprime.Framework.NH.Tests/Softprime.Framework.NH.Tests.csproj -c Release -f net48 `
+            --filter "FullyQualifiedName~RelationalRepositoryTests&FullyQualifiedName~SqlServer" `
+            -- RunConfiguration.TreatNoTestsAsError=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          foreach ($tfm in @('net8.0', 'net10.0')) {
+            dotnet test tests/Softprime.Framework.EFCore10.Tests/Softprime.Framework.EFCore10.Tests.csproj -c Release -f $tfm `
+              --filter "FullyQualifiedName~RelationalProviderTests&FullyQualifiedName~SqlServer" `
+              -- RunConfiguration.TreatNoTestsAsError=true
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+  sqlserver-oracle-linux:
+    name: SQL Server 2022 & Oracle Free Containers (EFCore10 net8.0/net10.0)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      MSSQL_SA_PASSWORD: 'Softprime!Sql2022'
+      ORACLE_PASSWORD: 'Softprime!Ora23'
+      ORACLE_APP_USER: 'SOFTPRIME_TEST'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: NuGet Cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: linux-relational-nuget-${{ hashFiles('src/**/*.csproj', 'src/Directory.Build.props', 'tests/Softprime.Framework.EFCore10.Tests/*.csproj') }}
+          restore-keys: |
+            linux-relational-nuget-
+
+      - name: Start disposable SQL Server 2022 and Oracle Free containers
+        run: |
+          set -euo pipefail
+          docker run -d --name sp-mssql -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD}" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          docker run -d --name sp-oracle -e "ORACLE_PASSWORD=${ORACLE_PASSWORD}" -e "APP_USER=${ORACLE_APP_USER}" -e "APP_USER_PASSWORD=${ORACLE_PASSWORD}" -p 1521:1521 gvenzl/oracle-free:23-slim-faststart
+
+          echo "Waiting for SQL Server..."
+          for i in $(seq 1 45); do
+            if docker exec sp-mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "${MSSQL_SA_PASSWORD}" -C -Q "SELECT 1" >/dev/null 2>&1; then
+              echo "SQL Server ready."
+              break
+            fi
+            sleep 2
+            if [ "$i" -eq 45 ]; then
+              docker logs sp-mssql || true
+              exit 1
+            fi
+          done
+
+          echo "Waiting for Oracle Free..."
+          for i in $(seq 1 60); do
+            if docker logs sp-oracle 2>&1 | grep -q "DATABASE IS READY TO USE!"; then
+              echo "Oracle Free ready."
+              break
+            fi
+            sleep 2
+            if [ "$i" -eq 60 ]; then
+              docker logs sp-oracle || true
+              exit 1
+            fi
+          done
+
+          printf "ALTER USER ${ORACLE_APP_USER} QUOTA UNLIMITED ON USERS;\nGRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE TO ${ORACLE_APP_USER};\nEXIT;\n" | \
+            docker exec -i sp-oracle sqlplus -s "sys/${ORACLE_PASSWORD}@//localhost:1521/FREEPDB1 as sysdba"
+
+      - name: Run EFCore10 SQL Server and Oracle tests
+        env:
+          SOFTPRIME_TEST_SQLSERVER_CONNECTION: "Server=127.0.0.1,1433;Database=master;User Id=sa;Password=${{ env.MSSQL_SA_PASSWORD }};TrustServerCertificate=True;Encrypt=False;"
+          SOFTPRIME_TEST_ORACLE_CONNECTION: "Data Source=127.0.0.1:1521/FREEPDB1;User Id=${{ env.ORACLE_APP_USER }};Password=${{ env.ORACLE_PASSWORD }};"
+          SOFTPRIME_TEST_ORACLE_SCHEMA: "${{ env.ORACLE_APP_USER }}"
+          SOFTPRIME_TEST_REQUIRE_SQLSERVER: 'true'
+          SOFTPRIME_TEST_REQUIRE_ORACLE: 'true'
+        run: |
+          set -euo pipefail
+          for tfm in net8.0 net10.0; do
+            dotnet test tests/Softprime.Framework.EFCore10.Tests/Softprime.Framework.EFCore10.Tests.csproj -c Release -f "$tfm" \
+              --filter "FullyQualifiedName~RelationalProviderTests" \
+              -- RunConfiguration.TreatNoTestsAsError=true
+          done
+
+      - name: Stop containers
+        if: always()
+        run: docker rm -f sp-mssql sp-oracle || true
+
+  oracle-legacy-windows:
+    name: Oracle Legacy Integration (EF6 & NHibernate net48)
+    if: ${{ vars.ORACLE_WINDOWS_CI_ENABLED == 'true' }}
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run EF6 and NHibernate Oracle tests
+        env:
+          SOFTPRIME_TEST_ORACLE_CONNECTION: ${{ secrets.SOFTPRIME_TEST_ORACLE_CONNECTION }}
+          SOFTPRIME_TEST_ORACLE_SCHEMA: ${{ vars.SOFTPRIME_TEST_ORACLE_SCHEMA }}
+          SOFTPRIME_TEST_REQUIRE_ORACLE: 'true'
+        run: |
+          dotnet test tests/Softprime.Framework.EF6.Tests/Softprime.Framework.EF6.Tests.csproj -c Release -f net48 `
+            --filter "FullyQualifiedName~RelationalRepositoryTests&FullyQualifiedName~Oracle" `
+            -- RunConfiguration.TreatNoTestsAsError=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          dotnet test tests/Softprime.Framework.NH.Tests/Softprime.Framework.NH.Tests.csproj -c Release -f net48 `
+            --filter "FullyQualifiedName~RelationalRepositoryTests&FullyQualifiedName~Oracle" `
+            -- RunConfiguration.TreatNoTestsAsError=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
